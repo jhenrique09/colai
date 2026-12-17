@@ -1,0 +1,42 @@
+name: App or format support
+description: A new app to convert for, or an app where the pasted result looks wrong.
+labels: [fidelity, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Colaí converts markdown into what each app understands: HTML for Teams and Outlook, WhatsApp's own syntax for WhatsApp. [docs/fidelity-matrix.md](https://github.com/jhenrique09/colai/blob/main/docs/fidelity-matrix.md) records what each app renders. Use made-up text only.
+
+  - type: input
+    id: app
+    attributes:
+      label: App and version
+      placeholder: Slack 4.47, Telegram 12.1, Outlook 16.104, Gmail in Chrome
+    validations:
+      required: true
+
+  - type: input
+    id: bundle
+    attributes:
+      label: Bundle id
+      description: "If you know it: `osascript -e 'id of app \"Slack\"'`"
+      placeholder: com.tinyspeck.slackmacgap
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it
+      options:
+        - A new app to support
+        - A supported app pastes something wrong
+        - A new output format
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What the app renders today and what it should. Which markdown elements (headings, lists, tables, code, links) work and which do not. Screenshots with made-up text help.
+    validations:
+      required: true

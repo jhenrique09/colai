@@ -1,0 +1,80 @@
+name: Bug report
+description: Something does not work as the documentation says it should.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report this. A report with the exact steps and the log is the one that gets fixed.
+
+        **Never paste real conversations, window titles, names or e-mail addresses.** Reproduce with made-up text. Colaí's logs (Settings → Diagnostics → Open logs folder) contain no copied text and no window titles, only app names, rule names, sizes and timings.
+
+        Is it a security problem? Do not open an issue: use [a private report](https://github.com/jhenrique09/colai/security/advisories/new) instead.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you report
+      options:
+        - label: I searched the existing issues, open and closed, and this is not one of them.
+          required: true
+        - label: I am on the latest release, or the latest `main`.
+          required: true
+        - label: Nothing below contains real conversations, names, e-mail addresses or window titles.
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Colaí version
+      description: Settings → General, at the bottom, or the release you downloaded.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: macOS 26.2, MacBook Air M2
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: Target app and its version
+      description: Where you pasted.
+      placeholder: Microsoft Teams 25290.205, WhatsApp 2.25.31, Chrome 143 with WhatsApp Web
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        1. Copied the markdown below from ChatGPT
+        2. Pasted with ⌘V in a Teams chat
+        3. The table came out as plain text
+    validations:
+      required: true
+
+  - type: textarea
+    id: input
+    attributes:
+      label: Markdown that reproduces it
+      description: Made-up text that shows the problem.
+      render: markdown
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The lines from `~/Library/Logs/Colai/` around the paste.
+      render: text
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots (with made-up content), whether it happened before, what you already tried.
