@@ -1,0 +1,145 @@
+# Builds Colaí.app (universal: Apple silicon and Intel) and publishes it as a
+# GitHub release, on a GitHub-hosted Mac.
+#
+# - Pushing a tag v<version> (v0.2.0, v0.3.0-beta.1) builds that version and
+#   publishes the release: a pre-release when the version has a "-" part.
+# - Running the workflow by hand builds the version given and keeps the release
+#   as a draft, to try before publishing.
+# - Pushing a branch ci/<anything> builds the app and keeps it as a workflow
+#   artifact, without a release: the way to try a change to this workflow.
+#
+# Signing: without secrets the app is signed ad hoc. macOS then asks people to
+# allow it once (System Settings, Privacy & Security, "Open Anyway"), and the
+# Accessibility permission has to be granted again after each update. With these
+# repository secrets Tauri signs it with a Developer ID and notarizes it:
+#   APPLE_CERTIFICATE            base64 of the "Developer ID Application" .p12
+#   APPLE_CERTIFICATE_PASSWORD   its password
+#   APPLE_SIGNING_IDENTITY       e.g. "Developer ID Application: Name (TEAMID)"
+#   APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID   for notarization (app-specific password)
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+    branches: ["ci/**"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build, without the v (a draft release is made)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - id: v
+        env:
+          INPUT: ${{ github.event.inputs.version }}
+          REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+          RUN: ${{ github.run_number }}
+        run: |
+          case "$REF" in
+            refs/tags/*) version="${TAG#v}" ;;
+            refs/heads/ci/*) version="0.0.0-ci.$RUN" ;;
+            *) version="$INPUT" ;;
+          esac
+          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || {
+            echo "not a version: $version" >&2; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in *-*) echo "prerelease=true" ;; *) echo "prerelease=false" ;; esac >> "$GITHUB_OUTPUT"
+
+  app:
+    name: Colaí.app
+    needs: version
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      # Secrets cannot be read in a step's condition; whether one is set can.
+      HAS_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      # The full suite, the macOS app crate included (the push CI runs on Linux).
+      - name: Run the checks
+        run: tools/check.sh
+
+      - name: Build and package
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: tools/package-app.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: colai-${{ needs.version.outputs.version }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  publish:
+    name: GitHub release
+    needs: [version, app]
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: colai-${{ needs.version.outputs.version }}
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          DRAFT: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          sed "s/@VERSION@/$VERSION/g" .github/release-notes.md > notes.md
+          printf '\n```\n%s\n```\n' "$(cat dist/SHA256SUMS)" >> notes.md
+          flags=()
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+          [ "$DRAFT" = true ] && flags+=(--draft --target "$GITHUB_SHA")
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --title "Colaí $VERSION" \
+            --notes-file notes.md "${flags[@]}" dist/*.dmg dist/*.zip dist/SHA256SUMS
