@@ -30,8 +30,12 @@ done
 
 keychain=""
 identity=""
+original_keychains=()
 cleanup() {
-    if [[ -n "$keychain" ]]; then security delete-keychain "$keychain" 2> /dev/null || true; fi
+    if [[ -n "$keychain" ]]; then
+        security list-keychains -d user -s ${original_keychains[@]+"${original_keychains[@]}"} 2> /dev/null || true
+        security delete-keychain "$keychain" 2> /dev/null || true
+    fi
 }
 trap cleanup EXIT
 
@@ -55,6 +59,11 @@ else
         security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" \
             "$keychain" > /dev/null
         rm -f "$p12"
+        # codesign looks the private key up through the search list.
+        while IFS= read -r line; do
+            original_keychains+=("$(echo "$line" | tr -d '" ')")
+        done < <(security list-keychains -d user)
+        security list-keychains -d user -s "$keychain" ${original_keychains[@]+"${original_keychains[@]}"}
         # Untrusted (self-signed), so without -v.
         identity="$(security find-identity -p codesigning "$keychain" \
             | sed -n 's/.*) \([0-9A-F]\{40\}\) ".*/\1/p' | head -1)"
