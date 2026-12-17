@@ -1,0 +1,137 @@
+/* macOS System Settings–like look. Light/dark follow the system. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #ececec;
+  --sidebar: #e3e3e3;
+  --card: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.08);
+  --separator: rgba(0, 0, 0, 0.1);
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --accent: #007aff;
+  --accent-text: #ffffff;
+  --selected: rgba(0, 0, 0, 0.1);
+  --input-bg: #ffffff;
+  --input-border: rgba(0, 0, 0, 0.18);
+  --danger: #d70015;
+  --danger-bg: #fdecee;
+  --warn-bg: #fff4d6;
+  --ok: #248a3d;
+  --code-bg: rgba(0, 0, 0, 0.05);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  --radius: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e1e;
+    --sidebar: #262626;
+    --card: #2c2c2e;
+    --card-border: rgba(255, 255, 255, 0.06);
+    --separator: rgba(255, 255, 255, 0.09);
+    --text: #f5f5f7;
+    --text-2: #98989d;
+    --accent: #0a84ff;
+    --selected: rgba(255, 255, 255, 0.1);
+    --input-bg: #1c1c1e;
+    --input-border: rgba(255, 255, 255, 0.16);
+    --danger: #ff453a;
+    --danger-bg: #3a1d1d;
+    --warn-bg: #3a3020;
+    --ok: #30d158;
+    --code-bg: rgba(255, 255, 255, 0.07);
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default; }
+input, textarea, select, button { font: inherit; color: inherit; }
+input[type="text"], textarea, [contenteditable] { user-select: text; -webkit-user-select: text; }
+#app { height: 100%; }
+
+h1 { font-size: 20px; font-weight: 700; margin: 0 0 14px; }
+h2 { font-size: 13px; font-weight: 600; margin: 18px 0 6px 4px; }
+p { margin: 0; }
+.muted { color: var(--text-2); }
+.small { font-size: 11px; }
+code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+code { background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
+
+/* Grouped list ("card") with hairline-separated rows. */
+.group {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.group + .group { margin-top: 12px; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 7px 12px;
+}
+.row + .row { border-top: 1px solid var(--separator); }
+.row .grow { flex: 1; min-width: 0; }
+.row .label { flex: 1; min-width: 0; }
+.row .label .hint { display: block; color: var(--text-2); font-size: 11px; margin-top: 1px; }
+.group-footer { color: var(--text-2); font-size: 11px; margin: 6px 4px 0; }
+
+/* Controls */
+button {
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  border-radius: 6px;
+  padding: 3px 10px;
+  min-height: 24px;
+  cursor: default;
+}
+button:hover:not(:disabled) { filter: brightness(0.97); }
+button:active:not(:disabled) { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button.danger { color: var(--danger); }
+button.icon { border: none; background: transparent; padding: 2px 6px; min-height: 22px; border-radius: 5px; color: var(--text-2); }
+button.icon:hover:not(:disabled) { background: var(--selected); filter: none; }
+button.link { border: none; background: none; color: var(--accent); padding: 0; min-height: 0; }
+
+input[type="text"], select, textarea {
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  border-radius: 6px;
+  padding: 3px 7px;
+  min-height: 24px;
+}
+textarea { resize: vertical; padding: 6px 8px; }
+input[type="text"]:focus, select:focus, textarea:focus { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 0; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
+input[type="text"].invalid { border-color: var(--danger); }
+
+.banner {
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.banner.error { background: var(--danger-bg); }
+.banner.warn { background: var(--warn-bg); }
+.banner ul { margin: 4px 0 0; padding-left: 18px; }
+.banner .grow { flex: 1; }
+
+.empty { text-align: center; color: var(--text-2); padding: 28px 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* SF Mono draws ⇧ badly; the system font has proper key symbols. */
+.keys { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; letter-spacing: 0.08em; }

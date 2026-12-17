@@ -1,0 +1,62 @@
+//! Colaí: menu bar app. Converts markdown on ⌘V for the apps you choose.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+#[cfg(not(target_os = "macos"))]
+compile_error!("Colaí is macOS-only for now (see docs/PLAN.md).");
+
+mod commands;
+mod dto;
+mod i18n;
+mod logging;
+mod shell;
+mod tray;
+
+use tauri::RunEvent;
+
+fn main() {
+    let _log_guard = logging::init();
+    let app = tauri::Builder::default()
+        // First, so a second launch exits before doing anything else.
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || shell::open_settings(&handle, None));
+        }))
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
+        .setup(|app| shell::setup(app))
+        .invoke_handler(tauri::generate_handler![
+            commands::get_state,
+            commands::save_config,
+            commands::default_config,
+            commands::running_apps,
+            commands::focused_app,
+            commands::preview,
+            commands::timeline,
+            commands::pause,
+            commands::resume,
+            commands::undo_last,
+            commands::accessibility,
+            commands::request_accessibility,
+            commands::open_accessibility_settings,
+            commands::open_config_folder,
+            commands::finish_onboarding,
+            commands::open_logs_folder,
+        ])
+        .build(tauri::generate_context!())
+        .expect("failed to start Colaí");
+
+    app.run(|_app, event| {
+        // Closing the settings window must not quit a menu bar app; only "Quit" does
+        // (it exits with an explicit code).
+        if let RunEvent::ExitRequested {
+            code: None, api, ..
+        } = event
+        {
+            api.prevent_exit();
+        }
+    });
+}

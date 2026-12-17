@@ -1,6 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["crates/colai-core", "crates/colai-platform", "crates/colai-engine"]
+members = [
+    "crates/colai-core",
+    "crates/colai-platform",
+    "crates/colai-engine",
+    "app/src-tauri",
+]
 exclude = ["spikes"]
 
 [workspace.package]

@@ -4,3 +4,5 @@
 *.pending-snap
 .DS_Store
 node_modules/
+/app/src-tauri/gen/
+/app/dist/
