@@ -7,7 +7,7 @@
   import { t } from "../lib/i18n.svelte";
   import { app, profilesInUse, scheduleSave } from "../lib/store.svelte";
 
-  const FORMATS: FormatKind[] = ["html", "whatsapp", "plain", "passthrough"];
+  const FORMATS: FormatKind[] = ["html", "whatsapp", "telegram", "plain", "passthrough"];
 
   const config = $derived(app.config!);
   const names = $derived(Object.keys(config.profiles).sort());

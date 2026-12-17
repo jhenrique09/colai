@@ -67,6 +67,7 @@
             >
               <span class="ico" aria-hidden="true">{n.icon}</span>{t(`nav-${n.id}`)}
               {#if n.id === "permissions" && app.status && !app.status.accessibility}<span class="alert" aria-label={t("perm-missing")}>!</span>{/if}
+              {#if n.id === "general" && app.update.state === "available"}<span class="dot" role="img" aria-label={t("updates-available", { version: app.update.version })}></span>{/if}
             </button>
           </li>
         {/each}
@@ -112,6 +113,8 @@
   .ico { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; background: color-mix(in srgb, var(--text-2) 25%, transparent); font-size: 12px; }
   .selected .ico { background: rgba(255, 255, 255, 0.25); }
   .alert { margin-left: auto; width: 16px; height: 16px; border-radius: 50%; background: #ff9f0a; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+  .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+  .selected .dot { background: var(--accent-text); }
   .mock { margin-top: auto; padding: 0 8px; }
   .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100vh; }
   header { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 10px 18px 6px; }

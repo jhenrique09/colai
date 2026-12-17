@@ -10,7 +10,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 export type Language = "auto" | "pt-BR" | "en";
 export type Sensitivity = "low" | "medium" | "high";
 export type NotifyPolicy = "every" | "first-per-app" | "never";
-export type FormatKind = "html" | "whatsapp" | "plain" | "passthrough";
+export type FormatKind = "html" | "whatsapp" | "telegram" | "plain" | "passthrough";
 
 export interface Shortcuts {
   /** Tauri accelerator syntax, e.g. "CmdOrCtrl+Alt+Shift+V". Empty string = disabled. */
@@ -49,12 +49,28 @@ export interface WhatsappOptions {
   literal_markers?: "lookalike" | "keep";
 }
 
+export interface TelegramOptions {
+  uppercase_headings?: boolean;
+  tables?: "monospace" | "key_value";
+  literal_markers?: "lookalike" | "keep";
+  /** Also put the HTML version on the clipboard (default true). */
+  rich_text?: boolean;
+}
+
 export interface Profile {
   format: FormatKind;
-  /** HtmlOptions for "html", WhatsappOptions for "whatsapp", absent/empty otherwise.
+  /** HtmlOptions for "html", WhatsappOptions for "whatsapp", TelegramOptions for
+   *  "telegram", absent/empty otherwise.
    *  Missing keys take the defaults shown first in each union above. */
-  options?: HtmlOptions | WhatsappOptions;
+  options?: HtmlOptions | WhatsappOptions | TelegramOptions;
   restore_clipboard: boolean;
+}
+
+export interface Updates {
+  /** Look for a new release at start and every 6 hours (default true). */
+  check_automatically: boolean;
+  /** Offer pre-releases (betas) too (default false). */
+  prereleases: boolean;
 }
 
 export interface Config {
@@ -64,6 +80,7 @@ export interface Config {
   notify: NotifyPolicy;
   launch_at_login: boolean;
   shortcuts: Shortcuts;
+  updates: Updates;
   rules: Rule[];
   profiles: Record<string, Profile>;
 }
@@ -81,6 +98,18 @@ export interface Status {
   accessibility: boolean;
 }
 
+/** The app's own updates, from its GitHub releases. */
+export type UpdateState =
+  | { state: "idle" }
+  | { state: "checking" }
+  | { state: "up_to_date"; checked_at_ms: number }
+  /** notes: the release notes, markdown as written on GitHub. */
+  | { state: "available"; version: string; notes: string; url: string; prerelease: boolean }
+  /** fraction: 0..1 while downloading, null while verifying and unpacking. */
+  | { state: "installing"; version: string; fraction: number | null }
+  /** message: already localised, for the user. */
+  | { state: "failed"; message: string };
+
 export interface AppState {
   status: Status;
   config: Config;
@@ -89,6 +118,11 @@ export interface AppState {
   language: "pt-BR" | "en";
   onboarded: boolean;
   version: string;
+  update: UpdateState;
+  /** The app can replace itself: a release build installed in a writable folder
+   *  (false under `pnpm tauri dev` and when run from the disk image). When false,
+   *  installUpdate() opens the release page instead. */
+  can_self_update: boolean;
 }
 
 export interface RunningApp {
@@ -162,6 +196,12 @@ export const api = {
   /** ~/Library/Logs/Colai (content-free logs, one file per day, 7 kept). */
   openLogsFolder: () => invoke<void>("open_logs_folder"),
   finishOnboarding: () => invoke<void>("finish_onboarding"),
+  updateState: () => invoke<UpdateState>("update_state"),
+  /** Checks now; progress and result arrive through events.update. */
+  checkUpdate: () => invoke<void>("check_update"),
+  /** Installs the available update and restarts Colaí (or opens the release page). */
+  installUpdate: () => invoke<void>("install_update"),
+  openReleasePage: () => invoke<void>("open_release_page"),
 };
 
 // ----- events -----
@@ -174,6 +214,7 @@ export const events = {
   config: (f: (c: Config) => void): Promise<UnlistenFn> => listen<Config>("colai://config", (e) => f(e.payload)),
   /** config.toml changed on disk but is invalid; the previous config is still in use. */
   configError: (f: (msg: string) => void): Promise<UnlistenFn> => listen<string>("colai://config-error", (e) => f(e.payload)),
+  update: (f: (u: UpdateState) => void): Promise<UnlistenFn> => listen<UpdateState>("colai://update", (e) => f(e.payload)),
   /** The tray asked to show a given screen. */
   navigate: (f: (screen: string) => void): Promise<UnlistenFn> => listen<string>("colai://navigate", (e) => f(e.payload)),
 };

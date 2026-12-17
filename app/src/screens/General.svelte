@@ -2,6 +2,7 @@
   import Dialog from "../components/Dialog.svelte";
   import ShortcutRecorder from "../components/ShortcutRecorder.svelte";
   import Toggle from "../components/Toggle.svelte";
+  import UpdatesSection from "../components/UpdatesSection.svelte";
   import type { Language, Sensitivity, Shortcuts } from "../lib/api";
   import { api } from "../lib/backend";
   import { t } from "../lib/i18n.svelte";
@@ -80,6 +81,8 @@
 </div>
 <p class="group-footer">{t("general-shortcuts-hint")}</p>
 
+<UpdatesSection />
+
 <h2>{t("general-config-file")}</h2>
 <div class="group">
   <div class="row">
@@ -91,7 +94,6 @@
     <button type="button" class="danger" onclick={() => (resetOpen = true)}>{t("general-restore-defaults")}…</button>
   </div>
 </div>
-<p class="group-footer">{t("general-version", { version: app.state?.version ?? "" })}</p>
 
 <Dialog bind:open={resetOpen} title={t("general-restore-title")} width={400}>
   <p>{t("general-restore-body")}</p>

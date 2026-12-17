@@ -31,7 +31,7 @@ disk-error-title = config.toml has an error, so Colaí keeps using the previous 
 apps-intro = Colaí converts Markdown only when you paste into one of these apps.
 apps-add = Add app…
 apps-empty = No apps yet. Add one to start converting.
-apps-order-hint = The first matching rule wins. Use the arrows to put browser tab rules (title) before broader ones.
+apps-order-hint = If two rules match the same window, the one higher up wins. The arrows reorder rules within a section.
 apps-in-front = in front now
 apps-move-up = Move { $name } up
 apps-move-down = Move { $name } down
@@ -41,6 +41,18 @@ apps-edit = Edit { $name }
 apps-delete = Delete { $name }
 apps-delete-title = Delete “{ $name }”?
 apps-delete-body = Colaí will stop converting in this app. You can add it again later.
+
+group-chat = Chat
+group-email = E-mail
+group-browser = In the browser
+group-other = Other
+group-chat-all = All chat apps
+group-email-all = All e-mail apps
+group-browser-all = All websites
+group-other-all = All other apps
+onboarding-apps-enabled-count = { $on } of { $total } on
+onboarding-apps-choose = Choose…
+onboarding-apps-hide = Hide
 
 ## Add app
 add-app-title = Add app
@@ -103,8 +115,11 @@ format-plain = Plain text
 format-passthrough = Don't convert
 format-plain-hint = Removes Markdown symbols and keeps the text readable.
 format-passthrough-hint = Pastes the original text unchanged.
+format-telegram = Telegram
+format-telegram-hint = **bold**, __italic__, ~~strike~~ and • bullets that Telegram formats on send.
 format-desc-html = Rich text: bold, lists and tables
 format-desc-whatsapp = WhatsApp formatting (*bold*, _italic_)
+format-desc-telegram = Telegram formatting (**bold**, __italic__)
 format-desc-plain = Plain text, without Markdown symbols
 format-desc-passthrough = Pastes unchanged
 format-desc-missing = Format “{ $profile }” does not exist
@@ -129,11 +144,13 @@ opt-code-hint = Inline styles help apps that drop <pre>.
 opt-code-pre = Code block
 opt-code-inline_styled = Styled text
 opt-literal_markers = Literal * _ ~ `
-opt-literal_markers-hint = Look-alike characters stop WhatsApp from formatting symbols that were not Markdown.
+opt-literal_markers-hint = Look-alike characters stop the app from formatting symbols that were not Markdown.
 opt-literal_markers-lookalike = Look-alikes
 opt-literal_markers-keep = Keep as is
 opt-uppercase_headings = Uppercase headings
-opt-uppercase_headings-hint = Headings become *BOLD CAPITALS*.
+opt-uppercase_headings-hint = Headings become bold capitals.
+opt-rich_text = Also copy as rich text
+opt-rich_text-hint = Also copies as formatted text, for Telegram versions that keep pasted formatting.
 
 ## Preview
 preview-title = Preview
@@ -195,6 +212,27 @@ general-restore-defaults = Restore defaults
 general-restore-defaults-hint = Apps, formats, shortcuts and options go back to how Colaí shipped.
 general-restore-title = Restore default settings?
 general-restore-body = Your apps, formats and shortcuts will be replaced. This cannot be undone.
+
+## Updates
+updates-title = Updates
+updates-latest = You have the latest version
+updates-checked-at = checked at { $time }
+updates-check-now = Check now
+updates-checking = Checking for updates…
+updates-available = Version { $version } available
+updates-beta = beta
+updates-notes = Release notes
+updates-install = Update and restart
+updates-download = Download from the release page
+updates-whats-new = What's new
+updates-manual-hint = Automatic install works when Colaí is in the Applications folder.
+updates-downloading = Downloading { $version }…
+updates-verifying = Verifying and installing…
+updates-progress = Update progress
+updates-auto = Check for updates automatically
+updates-auto-hint = At start and every 6 hours. Installing always asks first.
+updates-prereleases = Include beta versions
+updates-prereleases-hint = Get new features earlier, with a higher chance of bugs.
 general-version = Colaí { $version }
 
 ## Permissions

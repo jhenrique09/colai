@@ -1,7 +1,7 @@
 // Global UI state. Screens mutate `app.config` in place and call `scheduleSave()`;
 // saving is debounced and a rejected save keeps the user's edits on screen.
 
-import type { AppState, Config, Decision, Status } from "./api";
+import type { AppState, Config, Decision, Status, UpdateState } from "./api";
 import { api, events } from "./backend";
 import { setLanguage } from "./i18n.svelte";
 
@@ -26,6 +26,7 @@ interface Store {
   /** Short-lived "saved" indicator. */
   savedAt: number | null;
   screen: Screen;
+  update: UpdateState;
 }
 
 export const app = $state<Store>({
@@ -39,6 +40,7 @@ export const app = $state<Store>({
   saving: false,
   savedAt: null,
   screen: "apps",
+  update: { state: "idle" },
 });
 
 const SAVE_DELAY_MS = 400;
@@ -105,6 +107,7 @@ async function refreshState(replaceConfig: boolean) {
   const s = await api.getState();
   app.state = s;
   app.status = s.status;
+  app.update = s.update;
   setLanguage(s.language);
   if (replaceConfig || !app.config) app.config = structuredClone(s.config);
 }
@@ -142,6 +145,7 @@ export async function init() {
       });
     }),
     events.configError((msg) => (app.diskError = msg)),
+    events.update((u) => (app.update = u)),
     events.navigate(navigate),
   ]);
   window.addEventListener("hashchange", () => navigate(location.hash.replace(/^#\/?/, "")));

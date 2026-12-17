@@ -5,10 +5,10 @@
   import RuleDialog from "../components/RuleDialog.svelte";
   import Toggle from "../components/Toggle.svelte";
   import type { Rule } from "../lib/api";
-  import { describeRule, loadIcons, ruleIcon } from "../lib/describe.svelte";
+  import { describeRule, loadIcons, ruleIcon, sections } from "../lib/describe.svelte";
   import { t } from "../lib/i18n.svelte";
   import { app, scheduleSave } from "../lib/store.svelte";
-  import { guessProfile, moveItem, uniqueName, type PickedApp } from "../lib/util";
+  import { guessProfile, uniqueName, type PickedApp } from "../lib/util";
 
   const config = $derived(app.config!);
   const profiles = $derived(Object.keys(config.profiles).sort());
@@ -50,10 +50,12 @@
     scheduleSave();
   }
 
+  // Arrows swap a rule with its neighbour in the same section (sections are display-only;
+  // the real order in config.rules is what matching uses).
   function move(i: number, to: number) {
-    moveItem(config.rules, i, to);
+    const rules = config.rules;
+    [rules[i], rules[to]] = [rules[to], rules[i]];
     scheduleSave();
-    // Keep keyboard focus on the moved row's button.
     queueMicrotask(() => document.getElementById(`rule-${to}`)?.querySelector<HTMLElement>(to < i ? ".up" : ".down")?.focus());
   }
 
@@ -72,41 +74,46 @@
     return [...(r.match.mac_bundle ?? []), ...(r.match.process ?? [])].join(", ");
   }
 
+  const grouped = $derived(sections(config));
   const takenNames = $derived(config.rules.filter((_, i) => i !== editing.index).map((r) => r.name));
 </script>
 
 <h1>{t("nav-apps")}</h1>
 <p class="muted intro">{t("apps-intro")}</p>
 
-<div class="group">
-  {#each config.rules as rule, i (i)}
-    <div class="row" id="rule-{i}" class:off={!rule.enabled}>
-      <div class="order">
-        <button type="button" class="icon up" aria-label={t("apps-move-up", { name: rule.name })} disabled={i === 0} onclick={() => move(i, i - 1)}>▲</button>
-        <button type="button" class="icon down" aria-label={t("apps-move-down", { name: rule.name })} disabled={i === config.rules.length - 1} onclick={() => move(i, i + 1)}>▼</button>
+{#each grouped as section (section.group)}
+  <h2>{t(`group-${section.group}`)}</h2>
+  <div class="group">
+    {#each section.indexes as i, k (i)}
+      {@const rule = config.rules[i]}
+      <div class="row" id="rule-{i}" class:off={!rule.enabled}>
+        <div class="order">
+          <button type="button" class="icon up" aria-label={t("apps-move-up", { name: rule.name })} disabled={k === 0} onclick={() => move(i, section.indexes[k - 1])}>▲</button>
+          <button type="button" class="icon down" aria-label={t("apps-move-down", { name: rule.name })} disabled={k === section.indexes.length - 1} onclick={() => move(i, section.indexes[k + 1])}>▼</button>
+        </div>
+        <AppIcon src={ruleIcon(rule)} name={rule.name} />
+        <div class="label">
+          <span class="name">{rule.name}</span>
+          {#if app.status?.rule === rule.name}<span class="badge">{t("apps-in-front")}</span>{/if}
+          <span class="hint" title={apps(rule)}>{describeRule(config, rule)}</span>
+        </div>
+        <select
+          aria-label={t("apps-profile-for", { name: rule.name })}
+          bind:value={config.rules[i].profile}
+          onchange={scheduleSave}
+        >
+          {#each profiles as p (p)}<option value={p}>{p}</option>{/each}
+          {#if !profiles.includes(rule.profile)}<option value={rule.profile}>{rule.profile} ⚠︎</option>{/if}
+        </select>
+        <Toggle bind:checked={config.rules[i].enabled} label={t("apps-enabled-for", { name: rule.name })} onchange={scheduleSave} />
+        <button type="button" class="icon" aria-label={t("apps-edit", { name: rule.name })} onclick={() => edit(i)}>✎</button>
+        <button type="button" class="icon" aria-label={t("apps-delete", { name: rule.name })} onclick={() => askDelete(i)}>🗑</button>
       </div>
-      <span class="icon-wrap"><AppIcon src={ruleIcon(rule)} name={rule.name} /></span>
-      <div class="label">
-        <span class="name">{rule.name}</span>
-        {#if app.status?.rule === rule.name}<span class="badge">{t("apps-in-front")}</span>{/if}
-        <span class="hint" title={apps(rule)}>{describeRule(config, rule)}</span>
-      </div>
-      <select
-        aria-label={t("apps-profile-for", { name: rule.name })}
-        bind:value={rule.profile}
-        onchange={scheduleSave}
-      >
-        {#each profiles as p (p)}<option value={p}>{p}</option>{/each}
-        {#if !profiles.includes(rule.profile)}<option value={rule.profile}>{rule.profile} ⚠︎</option>{/if}
-      </select>
-      <Toggle bind:checked={rule.enabled} label={t("apps-enabled-for", { name: rule.name })} onchange={scheduleSave} />
-      <button type="button" class="icon" aria-label={t("apps-edit", { name: rule.name })} onclick={() => edit(i)}>✎</button>
-      <button type="button" class="icon" aria-label={t("apps-delete", { name: rule.name })} onclick={() => askDelete(i)}>🗑</button>
-    </div>
-  {:else}
-    <p class="empty">{t("apps-empty")}</p>
-  {/each}
-</div>
+    {/each}
+  </div>
+{:else}
+  <div class="group"><p class="empty">{t("apps-empty")}</p></div>
+{/each}
 <p class="group-footer">{t("apps-order-hint")}</p>
 
 <div class="bottom">
@@ -128,7 +135,6 @@
   .intro { margin: -6px 0 14px; }
   .order { display: flex; flex-direction: column; }
   .order button { font-size: 8px; min-height: 14px; padding: 0 4px; }
-  .icon-wrap { display: contents; }
   .name { font-weight: 500; }
   .label .hint { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .badge {

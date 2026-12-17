@@ -31,7 +31,7 @@ disk-error-title = O config.toml tem um erro, então o Colaí continua com as co
 apps-intro = O Colaí só converte Markdown quando você cola em um destes apps.
 apps-add = Adicionar app…
 apps-empty = Nenhum app ainda. Adicione um para começar a converter.
-apps-order-hint = A primeira regra que combinar vence. Use as setas para deixar regras de aba do navegador (título) antes das mais amplas.
+apps-order-hint = Se duas regras combinarem com a mesma janela, vence a que está mais acima. As setas reordenam dentro de cada seção.
 apps-in-front = em uso agora
 apps-move-up = Mover { $name } para cima
 apps-move-down = Mover { $name } para baixo
@@ -41,6 +41,18 @@ apps-edit = Editar { $name }
 apps-delete = Apagar { $name }
 apps-delete-title = Apagar “{ $name }”?
 apps-delete-body = O Colaí vai parar de converter neste app. Você pode adicioná-lo de novo depois.
+
+group-chat = Conversas
+group-email = E-mail
+group-browser = No navegador
+group-other = Outros
+group-chat-all = Todos os apps de conversa
+group-email-all = Todos os apps de e-mail
+group-browser-all = Todos os sites
+group-other-all = Todos os outros apps
+onboarding-apps-enabled-count = { $on } de { $total } ativados
+onboarding-apps-choose = Escolher…
+onboarding-apps-hide = Ocultar
 
 ## Adicionar app
 add-app-title = Adicionar app
@@ -103,8 +115,11 @@ format-plain = Texto simples
 format-passthrough = Não converter
 format-plain-hint = Remove os símbolos de Markdown e mantém o texto legível.
 format-passthrough-hint = Cola o texto original sem mudanças.
+format-telegram = Telegram
+format-telegram-hint = **negrito**, __itálico__, ~~riscado~~ e marcadores • que o Telegram formata ao enviar.
 format-desc-html = Texto formatado: negrito, listas e tabelas
 format-desc-whatsapp = Formatação do WhatsApp (*negrito*, _itálico_)
+format-desc-telegram = Formatação do Telegram (**negrito**, __itálico__)
 format-desc-plain = Texto puro, sem símbolos de Markdown
 format-desc-passthrough = Cola sem alterar
 format-desc-missing = O formato “{ $profile }” não existe
@@ -129,11 +144,13 @@ opt-code-hint = Estilos inline ajudam apps que descartam <pre>.
 opt-code-pre = Bloco de código
 opt-code-inline_styled = Texto estilizado
 opt-literal_markers = * _ ~ ` literais
-opt-literal_markers-hint = Caracteres parecidos impedem o WhatsApp de formatar símbolos que não eram Markdown.
+opt-literal_markers-hint = Caracteres parecidos impedem o app de formatar símbolos que não eram Markdown.
 opt-literal_markers-lookalike = Parecidos
 opt-literal_markers-keep = Manter
 opt-uppercase_headings = Títulos em maiúsculas
-opt-uppercase_headings-hint = Títulos viram *NEGRITO EM MAIÚSCULAS*.
+opt-uppercase_headings-hint = Títulos viram negrito em maiúsculas.
+opt-rich_text = Copiar também como texto formatado
+opt-rich_text-hint = Também copia como texto formatado, para versões do Telegram que mantêm a formatação colada.
 
 ## Prévia
 preview-title = Prévia
@@ -195,6 +212,27 @@ general-restore-defaults = Restaurar padrões
 general-restore-defaults-hint = Apps, formatos, atalhos e opções voltam ao que vinha com o Colaí.
 general-restore-title = Restaurar as configurações padrão?
 general-restore-body = Seus apps, formatos e atalhos serão substituídos. Não dá para desfazer.
+
+## Atualizações
+updates-title = Atualizações
+updates-latest = Você está na versão mais recente
+updates-checked-at = verificado às { $time }
+updates-check-now = Procurar agora
+updates-checking = Procurando atualizações…
+updates-available = Versão { $version } disponível
+updates-beta = beta
+updates-notes = Novidades da versão
+updates-install = Atualizar e reiniciar
+updates-download = Baixar na página da release
+updates-whats-new = Ver novidades
+updates-manual-hint = A instalação automática funciona quando o Colaí está na pasta Aplicativos.
+updates-downloading = Baixando { $version }…
+updates-verifying = Verificando e instalando…
+updates-progress = Progresso da atualização
+updates-auto = Procurar atualizações automaticamente
+updates-auto-hint = Ao abrir e a cada 6 horas. Instalar sempre pede confirmação.
+updates-prereleases = Incluir versões beta
+updates-prereleases-hint = Recebe novidades antes, com mais chance de bugs.
 general-version = Colaí { $version }
 
 ## Permissões

@@ -9,6 +9,9 @@
   let result = $state<Preview | null>(null);
   let error = $state("");
   let showSource = $state(false);
+  // Telegram receives the text (it formats on send); the HTML copy is secondary.
+  const textFirst = $derived(profile.format === "telegram");
+  const rendered = $derived(!!result?.html && showSource === textFirst);
   let copied = $state(false);
 
   $effect(() => {
@@ -61,7 +64,7 @@
       <span class="grow"></span>
       {#if result?.html}
         <button type="button" class="link small" onclick={() => (showSource = !showSource)}>
-          {showSource ? t("preview-show-rendered") : t("preview-show-text")}
+          {rendered ? t("preview-show-text") : t("preview-show-rendered")}
         </button>
       {/if}
       <button type="button" onclick={copy} disabled={!result}>{copied ? t("preview-copied") : t("preview-copy")}</button>
@@ -69,7 +72,7 @@
     {#if error}
       <p class="err small" role="alert">{error}</p>
     {:else if result}
-      {#if result.html && !showSource}
+      {#if rendered}
         <!-- HTML comes escaped and sanitised from colai-core. -->
         <div class="rendered">{@html result.html}</div>
       {:else}

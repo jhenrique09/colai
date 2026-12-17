@@ -2,7 +2,7 @@
 // (`pnpm dev` without Tauri). Mirrors the shapes in api.ts; behaviour is approximate.
 
 import type {
-  AppState, Config, Decision, FocusedApp, Preview, Profile, RunningApp, Status,
+  AppState, Config, Decision, FocusedApp, Preview, Profile, RunningApp, Status, TelegramOptions, UpdateState,
 } from "./api";
 
 type Listener<T> = (payload: T) => void;
@@ -24,26 +24,47 @@ const BROWSERS = [
   "company.thebrowser.Browser", "com.brave.Browser", "org.mozilla.firefox",
 ];
 
+/** Mirrors crates/colai-engine/src/default_config.toml (schema 2). */
 export function defaultConfig(): Config {
+  const rule = (name: string, profile: string, match: Config["rules"][number]["match"], enabled = true) => ({
+    name, enabled, match, profile, always_convert: false,
+  });
   return {
-    schema: 1,
+    schema: 2,
     language: "auto",
     sensitivity: "medium",
     notify: "every",
     launch_at_login: true,
     shortcuts: { paste_raw: "CmdOrCtrl+Alt+Shift+V", undo_last: "CmdOrCtrl+Alt+Z", toggle_pause: "CmdOrCtrl+Alt+P" },
+    updates: { check_automatically: true, prereleases: false },
     rules: [
-      { name: "Teams", enabled: true, match: { mac_bundle: ["com.microsoft.teams2"] }, profile: "teams", always_convert: false },
-      { name: "WhatsApp", enabled: true, match: { mac_bundle: ["net.whatsapp.WhatsApp"] }, profile: "whatsapp", always_convert: false },
-      { name: "WhatsApp Web", enabled: true, match: { mac_bundle: [...BROWSERS], title_contains: "WhatsApp" }, profile: "whatsapp", always_convert: false },
-      { name: "Teams Web", enabled: true, match: { mac_bundle: [...BROWSERS], title_contains: "Microsoft Teams" }, profile: "teams", always_convert: false },
-      { name: "Outlook", enabled: false, match: { mac_bundle: ["com.microsoft.Outlook"] }, profile: "outlook", always_convert: false },
-      { name: "Slack", enabled: false, match: { mac_bundle: ["com.tinyspeck.slackmacgap"] }, profile: "slack", always_convert: false },
+      rule("Teams", "teams", { mac_bundle: ["com.microsoft.teams2"] }),
+      rule("WhatsApp", "whatsapp", { mac_bundle: ["net.whatsapp.WhatsApp"] }),
+      rule("WhatsApp Web", "whatsapp", { mac_bundle: [...BROWSERS], title_contains: "WhatsApp" }),
+      rule("Teams Web", "teams", { mac_bundle: [...BROWSERS], title_contains: "Microsoft Teams" }),
+      rule("Telegram", "telegram", { mac_bundle: ["ru.keepcoder.Telegram", "com.tdesktop.Telegram"], process: ["Telegram"] }),
+      rule("Telegram Web", "telegram", { mac_bundle: [...BROWSERS], title_contains: "Telegram" }),
+      rule("Apple Mail", "email", { mac_bundle: ["com.apple.mail"] }),
+      rule("Outlook", "outlook", { mac_bundle: ["com.microsoft.Outlook"] }),
+      rule("Spark", "email", {
+        mac_bundle: ["com.readdle.SparkDesktop", "com.readdle.SparkDesktop.appstore", "com.readdle.smartemail-Mac"],
+        process: ["Spark", "Spark Desktop", "Spark Mail"],
+      }),
+      rule("eM Client", "email", { mac_bundle: ["com.emclient.mail.client"], process: ["eM Client"] }),
+      rule("Thunderbird", "email", { mac_bundle: ["org.mozilla.thunderbird"] }),
+      rule("Airmail", "email", { mac_bundle: ["it.bloop.airmail2"], process: ["Airmail", "Airmail 5"] }),
+      rule("Mimestream", "email", { mac_bundle: ["com.mimestream.Mimestream"] }),
+      rule("Canary Mail", "email", { mac_bundle: ["io.canarymail.mac"], process: ["Canary Mail"] }),
+      rule("Gmail (web)", "email", { mac_bundle: [...BROWSERS], title_contains: "Gmail" }),
+      rule("Outlook (web)", "outlook", { mac_bundle: [...BROWSERS], title_contains: "Outlook" }),
+      rule("Slack", "slack", { mac_bundle: ["com.tinyspeck.slackmacgap"] }, false),
     ],
     profiles: {
+      email: { format: "html", restore_clipboard: true },
       outlook: { format: "html", restore_clipboard: true },
       slack: { format: "html", options: { headings: "bold", tables: "monospace" }, restore_clipboard: true },
       teams: { format: "html", options: { headings: "bold" }, restore_clipboard: true },
+      telegram: { format: "telegram", restore_clipboard: true },
       whatsapp: { format: "whatsapp", restore_clipboard: true },
     },
   };
@@ -59,6 +80,8 @@ const APPS: RunningApp[] = [
   { bundle_id: "net.whatsapp.WhatsApp", name: "WhatsApp", icon: icon("#25d366", "W") },
   { bundle_id: "com.google.Chrome", name: "Google Chrome", icon: icon("#db4437", "C") },
   { bundle_id: "com.tinyspeck.slackmacgap", name: "Slack", icon: icon("#4a154b", "S") },
+  { bundle_id: "ru.keepcoder.Telegram", name: "Telegram", icon: icon("#2aabee", "T") },
+  { bundle_id: "com.apple.mail", name: "Mail", icon: icon("#1e90ff", "M") },
   { bundle_id: "com.apple.Notes", name: "Notas", icon: icon("#f7c600", "N") },
   { bundle_id: "dev.zed.Zed", name: "Zed", icon: icon("#084ccf", "Z") },
 ];
@@ -117,7 +140,26 @@ function inline(s: string, wa: boolean): string {
     .replace(/`(.+?)`/g, "<code>$1</code>");
 }
 
+function telegramText(md: string): string {
+  return md
+    .split("\n")
+    .map((l) => {
+      const h = l.match(/^#{1,6} (.*)/);
+      if (h) return `**${h[1].replace(/\*\*/g, "")}**`;
+      const li = l.match(/^(\s*)[-*+] (?:\[( |x)\] )?(.*)/);
+      const line = li ? `${li[1]}${li[2] === "x" ? "☑" : li[2] === " " ? "☐" : "•"} ${li[3]}` : l;
+      return line.replace(/(^|[^*])\*([^*\s][^*]*)\*(?!\*)/g, "$1__$2__").replace(/(^|\s)_([^_]+)_/g, "$1__$2__");
+    })
+    .join("\n");
+}
+
 function crudePreview(md: string, profile: Profile): Preview {
+  if (profile.format === "telegram") {
+    const rich = (profile.options as TelegramOptions | undefined)?.rich_text ?? true;
+    const html = rich ? crudePreview(md, { format: "html", restore_clipboard: true }).html : null;
+    const score = crudePreview(md, { format: "plain", restore_clipboard: true }).score;
+    return { plain: telegramText(md), html, score, is_markdown: score >= 3 };
+  }
   const lines = md.split("\n");
   const wa = profile.format === "whatsapp";
   const score = (md.match(/^#{1,6} |\*\*|^[-*] |^\d+\. |```|\|/gm) ?? []).length * 1.5;
@@ -154,13 +196,39 @@ function crudePreview(md: string, profile: Profile): Preview {
   emit("colai://decision", d);
 };
 
+// ----- updates -----
+const canSelfUpdate = !new URLSearchParams(location.search).has("noself");
+let update: UpdateState = { state: "idle" };
+let mockRelease: Extract<UpdateState, { state: "available" }> | null = null;
+function setUpdate(u: UpdateState) {
+  update = u;
+  emit("colai://update", u);
+}
+
+/** Dev helper: `window.__colaiMockUpdate(prerelease?)` makes 0.2.0 available. */
+(window as unknown as Record<string, unknown>).__colaiMockUpdate = (prerelease = false) => {
+  mockRelease = {
+    state: "available",
+    version: prerelease ? "0.2.0-beta.1" : "0.2.0",
+    prerelease,
+    url: "https://github.com/example/colai/releases/tag/v0.2.0",
+    notes: "## Novidades\n\n- Suporte ao Telegram\n- Mais apps de e-mail\n- Atualizações automáticas\n\n## Correções\n\n- Listas com tarefas no Teams\n- Tabelas largas no WhatsApp\n- Restauração da área de transferência mais rápida\n- Textos em inglês revisados\n- Ícones nítidos em telas Retina",
+  };
+  setUpdate(mockRelease);
+};
+const updateParam = new URLSearchParams(location.search).get("update");
+if (updateParam !== null) (window as unknown as { __colaiMockUpdate: (b: boolean) => void }).__colaiMockUpdate(updateParam === "beta");
+
 const delay = (ms = 60) => new Promise((r) => setTimeout(r, ms));
 
 export const mockApi = {
   getState: async (): Promise<AppState> => {
     await delay();
     const lang = config.language === "auto" ? (navigator.language.startsWith("pt") ? "pt-BR" : "en") : config.language;
-    return { status: { ...status, accessibility }, config: clone(config), config_path: "~/Library/Application Support/Colai/config.toml", language: lang, onboarded, version: "0.1.0 (mock)" };
+    return {
+      status: { ...status, accessibility }, config: clone(config), config_path: "~/Library/Application Support/Colai/config.toml",
+      language: lang, onboarded, version: "0.1.0", update: clone(update), can_self_update: canSelfUpdate,
+    };
   },
   saveConfig: async (c: Config): Promise<void> => {
     await delay();
@@ -191,6 +259,25 @@ export const mockApi = {
   openAccessibilitySettings: async () => {},
   openConfigFolder: async () => {},
   openLogsFolder: async () => {},
+  updateState: async (): Promise<UpdateState> => clone(update),
+  checkUpdate: async () => {
+    setUpdate({ state: "checking" });
+    await delay(1200);
+    setUpdate(mockRelease ?? { state: "up_to_date", checked_at_ms: Date.now() });
+  },
+  installUpdate: async () => {
+    if (!mockRelease) return;
+    if (!canSelfUpdate) return;
+    const version = mockRelease.version;
+    for (let f = 0; f <= 1; f += 0.1) {
+      setUpdate({ state: "installing", version, fraction: Math.min(1, f) });
+      await delay(250);
+    }
+    setUpdate({ state: "installing", version, fraction: null });
+    await delay(1500);
+    setUpdate({ state: "failed", message: "Simulação: no app de verdade o Colaí reiniciaria agora." });
+  },
+  openReleasePage: async () => {},
   finishOnboarding: async () => { onboarded = true; },
 };
 
@@ -199,5 +286,6 @@ export const mockEvents = {
   decision: (f: (d: Decision) => void) => listen("colai://decision", f),
   config: (f: (c: Config) => void) => listen("colai://config", f),
   configError: (f: (msg: string) => void) => listen("colai://config-error", f),
+  update: (f: (u: UpdateState) => void) => listen("colai://update", f),
   navigate: (f: (screen: string) => void) => listen("colai://navigate", f),
 };

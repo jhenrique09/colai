@@ -45,3 +45,32 @@ export function describeRule(config: Config, rule: Rule): string {
   const format = describeFormat(config, rule.profile);
   return scope ? `${scope} · ${format}` : format;
 }
+
+export const GROUPS = ["chat", "email", "browser", "other"] as const;
+export type Group = (typeof GROUPS)[number];
+
+const CHAT = /teams|slack|whatsapp|telegram|discord|signal|messages|messenger|chat|zoom|webex|mattermost|rocket/i;
+const MAIL = /mail|outlook|spark|thunderbird|mimestream|e-?mail|em client/i;
+
+/** Display-only grouping of a rule, derived from what it matches and how it converts. */
+export function ruleGroup(config: Config, rule: Rule): Group {
+  if (rule.match.title_contains || rule.match.title_regex) return "browser";
+  const format = config.profiles[rule.profile]?.format;
+  if (format === "whatsapp" || format === "telegram") return "chat";
+  const hay = `${rule.name} ${rule.profile} ${(rule.match.mac_bundle ?? []).join(" ")}`;
+  if (rule.profile === "email" || rule.profile === "outlook" || MAIL.test(hay)) return "email";
+  if (CHAT.test(hay)) return "chat";
+  return "other";
+}
+
+export interface Section {
+  group: Group;
+  /** Indexes into config.rules, in config order. */
+  indexes: number[];
+}
+
+export function sections(config: Config): Section[] {
+  const out = GROUPS.map((group) => ({ group, indexes: [] as number[] }));
+  config.rules.forEach((r, i) => out[GROUPS.indexOf(ruleGroup(config, r))].indexes.push(i));
+  return out.filter((s) => s.indexes.length > 0);
+}
