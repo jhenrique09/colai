@@ -4,8 +4,8 @@
 //! read the diff).
 
 use colai_core::{
-    CodeStyle, Format, HeadingStyle, HtmlOptions, HtmlTables, Labels, NestedLists, TextTables,
-    WhatsappOptions, convert,
+    CodeStyle, Format, HeadingStyle, HtmlOptions, HtmlTables, Labels, NestedLists, TelegramOptions,
+    TextTables, WhatsappOptions, convert,
 };
 
 fn variants() -> Vec<(&'static str, Format)> {
@@ -31,6 +31,10 @@ fn variants() -> Vec<(&'static str, Format)> {
                 tables: TextTables::KeyValue,
                 ..Default::default()
             }),
+        ),
+        (
+            "telegram (default)",
+            Format::Telegram(TelegramOptions::default()),
         ),
         ("plain", Format::Plain),
     ]

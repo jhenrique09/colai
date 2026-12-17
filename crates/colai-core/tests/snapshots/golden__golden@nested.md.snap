@@ -116,6 +116,50 @@ Lista solta com tarefas:
 - item comum
 ☑ feito
 ☐ pendente
+===== telegram (default) · html =====
+<ul>
+<li>Nível 1<ul>
+<li>Nível 2<ul>
+<li>Nível 3</li>
+</ul>
+</li>
+<li>Outro nível 2</li>
+</ul>
+</li>
+<li>Item com dois parágrafos<br>Segundo parágrafo do item.<pre>
+<code>código no item</code>
+</pre>
+</li>
+</ul>
+<ol start="5">
+<li>começa no cinco</li>
+<li>seis</li>
+</ol>
+<p>Lista solta com tarefas:</p>
+<ul>
+<li>item comum</li>
+<li>☑ feito</li>
+<li>☐ pendente</li>
+</ul>
+===== telegram (default) · plain alternative =====
+• Nível 1
+  • Nível 2
+    • Nível 3
+  • Outro nível 2
+• Item com dois parágrafos
+  Segundo parágrafo do item.
+  ```
+  código no item
+  ```
+
+5. começa no cinco
+6. seis
+
+Lista solta com tarefas:
+
+• item comum
+☑ feito
+☐ pendente
 ===== plain =====
 - Nível 1
   - Nível 2

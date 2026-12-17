@@ -223,6 +223,84 @@ npm run dev
 ———
 
 Qualquer dúvida, é só chamar no `#projeto-x`.
+===== telegram (default) · html =====
+<p>
+<strong>Resumo da reunião</strong>
+</p>
+<p>Aqui está o resumo do que foi decidido <strong>hoje</strong>:</p>
+<ol>
+<li>
+<strong>Prazo:</strong> entrega em <em>15 de março</em>.</li>
+<li>
+<strong>Responsáveis:</strong>
+<ul>
+<li>Ana: backend</li>
+<li>Bruno: frontend</li>
+</ul>
+</li>
+<li>Revisar o documento <a href="https://example.com/req?id=1&amp;v=2">de requisitos</a>.</li>
+</ol>
+<p>
+<strong>Próximos passos</strong>
+</p>
+<ul>
+<li>☑ Criar o repositório</li>
+<li>☐ Configurar o CI</li>
+<li>☐ Marcar a demo</li>
+</ul>
+<blockquote>
+<p>
+<strong>Obs.:</strong> o cliente pediu <s>sexta</s> segunda.</p>
+</blockquote>
+<pre>
+<code>Tarefa | Dono  | Horas
+-------+-------+------
+API    |  Ana  |    12
+Telas  | Bruno |     8</code>
+</pre>
+<p>Para rodar localmente:</p>
+<pre>
+<code>npm install
+npm run dev</code>
+</pre>
+<hr>
+<p>Qualquer dúvida, é só chamar no <code>#projeto-x</code>.</p>
+===== telegram (default) · plain alternative =====
+**Resumo da reunião**
+
+Aqui está o resumo do que foi decidido **hoje**:
+
+1. **Prazo:** entrega em __15 de março__.
+2. **Responsáveis:**
+   • Ana: backend
+   • Bruno: frontend
+3. Revisar o documento de requisitos (https://example.com/req?id=1&v=2).
+
+**Próximos passos**
+
+☑ Criar o repositório
+☐ Configurar o CI
+☐ Marcar a demo
+
+> **Obs.:** o cliente pediu ~~sexta~~ segunda.
+
+```
+Tarefa | Dono  | Horas
+-------+-------+------
+API    |  Ana  |    12
+Telas  | Bruno |     8
+```
+
+Para rodar localmente:
+
+```
+npm install
+npm run dev
+```
+
+———
+
+Qualquer dúvida, é só chamar no `#projeto-x`.
 ===== plain =====
 Resumo da reunião
 

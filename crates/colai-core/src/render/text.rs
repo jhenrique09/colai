@@ -1,28 +1,45 @@
-//! Text renderers: WhatsApp syntax and plain text.
+//! Text renderers: WhatsApp syntax, Telegram syntax and plain text.
 //!
-//! Both share the same layout (blocks separated by a blank line, list markers, quotes
+//! All share the same layout (blocks separated by a blank line, list markers, quotes
 //! with `> `); they differ in the inline markers and in how code and tables are shown.
 
 use crate::ast::{Block, Document, Inline, LinkKind, List, plain_text};
 use crate::render::html::is_safe_url;
 use crate::render::table;
-use crate::render::{Labels, LiteralMarkers, TextTables, WhatsappOptions};
+use crate::render::{Labels, LiteralMarkers, TelegramOptions, TextTables, WhatsappOptions};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Flavor<'a> {
     Whatsapp(&'a WhatsappOptions),
+    Telegram(&'a TelegramOptions),
     Plain,
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Style {
+    Bold,
+    Italic,
+    Strike,
+}
+
+/// The options both chat flavors share.
+#[derive(Debug, Clone, Copy)]
+struct Chat {
+    uppercase_headings: bool,
+    tables: TextTables,
+    literal_markers: LiteralMarkers,
 }
 
 const RULE: &str = "———";
 
-/// Characters WhatsApp never treats as formatting markers, used in place of literal ones.
+/// Characters WhatsApp and Telegram never treat as formatting markers, used in place of literal ones.
 fn lookalike(c: char) -> char {
     match c {
         '*' => '\u{2217}', // ∗ ASTERISK OPERATOR
         '_' => '\u{02CD}', // ˍ MODIFIER LETTER LOW MACRON
         '~' => '\u{223C}', // ∼ TILDE OPERATOR
         '`' => '\u{02CB}', // ˋ MODIFIER LETTER GRAVE ACCENT
+        '|' => '\u{2223}', // ∣ DIVIDES
         c => c,
     }
 }
@@ -37,10 +54,30 @@ struct Renderer<'a> {
 }
 
 impl Renderer<'_> {
-    fn whatsapp(&self) -> Option<&WhatsappOptions> {
+    fn chat(&self) -> Option<Chat> {
         match self.flavor {
-            Flavor::Whatsapp(o) => Some(o),
+            Flavor::Whatsapp(o) => Some(Chat {
+                uppercase_headings: o.uppercase_headings,
+                tables: o.tables,
+                literal_markers: o.literal_markers,
+            }),
+            Flavor::Telegram(o) => Some(Chat {
+                uppercase_headings: o.uppercase_headings,
+                tables: o.tables,
+                literal_markers: o.literal_markers,
+            }),
             Flavor::Plain => None,
+        }
+    }
+
+    fn marker(&self, style: Style) -> &'static str {
+        match (self.flavor, style) {
+            (Flavor::Telegram(_), Style::Bold) => "**",
+            (Flavor::Telegram(_), Style::Italic) => "__",
+            (Flavor::Telegram(_), Style::Strike) => "~~",
+            (_, Style::Bold) => "*",
+            (_, Style::Italic) => "_",
+            (_, Style::Strike) => "~",
         }
     }
 
@@ -55,7 +92,7 @@ impl Renderer<'_> {
 
     fn block(&self, block: &Block) -> String {
         match block {
-            Block::Heading { content, .. } => match self.whatsapp() {
+            Block::Heading { content, .. } => match self.chat() {
                 Some(o) => {
                     // Formatting inside a bold title would nest `*` markers: use the plain
                     // rendering (links still show their url) and bold the whole line.
@@ -68,7 +105,7 @@ impl Renderer<'_> {
                         title = title.to_uppercase();
                     }
                     let mut out = String::new();
-                    self.styled_str('*', &title, &mut out, None);
+                    self.styled_str(Style::Bold, &title, &mut out, None);
                     out
                 }
                 None => self.inlines(content),
@@ -76,7 +113,7 @@ impl Renderer<'_> {
             Block::Paragraph(content) => self.inlines(content),
             Block::List(list) => self.list(list),
             Block::CodeBlock { code, .. } => match self.flavor {
-                Flavor::Whatsapp(_) => format!("```\n{code}\n```"),
+                Flavor::Whatsapp(_) | Flavor::Telegram(_) => format!("```\n{code}\n```"),
                 Flavor::Plain => code.clone(),
             },
             Block::Quote(blocks) => {
@@ -93,7 +130,7 @@ impl Renderer<'_> {
                     .collect::<Vec<_>>()
                     .join("\n")
             }
-            Block::Table(t) => match self.whatsapp().map(|o| o.tables) {
+            Block::Table(t) => match self.chat().map(|o| o.tables) {
                 Some(TextTables::Monospace) => format!("```\n{}\n```", table::monospace(t)),
                 Some(TextTables::KeyValue) => self.key_value_table(t),
                 None => table::monospace(t),
@@ -118,7 +155,7 @@ impl Renderer<'_> {
                             value
                         } else {
                             let mut line = String::new();
-                            self.styled_str('*', header, &mut line, None);
+                            self.styled_str(Style::Bold, header, &mut line, None);
                             line.push_str(": ");
                             line.push_str(&value);
                             line
@@ -138,6 +175,8 @@ impl Renderer<'_> {
                 (Some(true), _) => "☑".to_owned(),
                 (Some(false), _) => "☐".to_owned(),
                 (None, Some(start)) => format!("{}.", start + i as u64),
+                // Telegram shows "- " as typed; a bullet reads better there.
+                (None, None) if matches!(self.flavor, Flavor::Telegram(_)) => "•".to_owned(),
                 (None, None) => "-".to_owned(),
             };
             // Items are always tight: blocks of an item go on consecutive lines.
@@ -183,16 +222,18 @@ impl Renderer<'_> {
         match inline {
             Inline::Text(t) => self.text(t, out, next),
             Inline::Code(c) => match self.flavor {
-                Flavor::Whatsapp(_) if !c.contains('`') && !c.trim().is_empty() => {
+                Flavor::Whatsapp(_) | Flavor::Telegram(_)
+                    if !c.contains('`') && !c.trim().is_empty() =>
+                {
                     out.push('`');
                     out.push_str(c);
                     out.push('`');
                 }
                 _ => out.push_str(c),
             },
-            Inline::Strong(c) => self.styled('*', c, out, next),
-            Inline::Emph(c) => self.styled('_', c, out, next),
-            Inline::Strike(c) => self.styled('~', c, out, next),
+            Inline::Strong(c) => self.styled(Style::Bold, c, out, next),
+            Inline::Emph(c) => self.styled(Style::Italic, c, out, next),
+            Inline::Strike(c) => self.styled(Style::Strike, c, out, next),
             Inline::Link { url, content, kind } => {
                 let shown_url = url.strip_prefix("mailto:").unwrap_or(url);
                 let label = plain_text(content);
@@ -229,16 +270,16 @@ impl Renderer<'_> {
         }
     }
 
-    fn styled(&self, marker: char, content: &[Inline], out: &mut String, next: Option<char>) {
+    fn styled(&self, style: Style, content: &[Inline], out: &mut String, next: Option<char>) {
         let inner = self.inlines(content);
-        self.styled_str(marker, &inner, out, next);
+        self.styled_str(style, &inner, out, next);
     }
 
-    /// Wraps `inner` in `marker` following WhatsApp's rules: markers must sit at word
-    /// boundaries (otherwise they are dropped, since WhatsApp wouldn't render them) and
-    /// can't span lines or start/end with whitespace.
-    fn styled_str(&self, marker: char, inner: &str, out: &mut String, next: Option<char>) {
-        if self.whatsapp().is_none() {
+    /// Wraps `inner` in the style's marker following the chat apps' rules: markers must
+    /// sit at word boundaries (otherwise they are dropped, since the app wouldn't render
+    /// them) and can't span lines or start/end with whitespace.
+    fn styled_str(&self, style: Style, inner: &str, out: &mut String, next: Option<char>) {
+        if self.chat().is_none() {
             out.push_str(inner);
             return;
         }
@@ -259,24 +300,36 @@ impl Renderer<'_> {
             }
             let lead = &line[..line.len() - line.trim_start().len()];
             let trail = &line[line.trim_end().len()..];
+            let marker = self.marker(style);
             out.push_str(lead);
-            out.push(marker);
+            out.push_str(marker);
             out.push_str(trimmed);
-            out.push(marker);
+            out.push_str(marker);
             out.push_str(trail);
         }
     }
 
     fn text(&self, t: &str, out: &mut String, next: Option<char>) {
         let escape = self
-            .whatsapp()
+            .chat()
             .is_some_and(|o| o.literal_markers == LiteralMarkers::Lookalike);
-        if !escape || !t.contains(['*', '_', '~', '`']) {
+        if !escape || !t.contains(['*', '_', '~', '`', '|']) {
             out.push_str(t);
             return;
         }
+        let telegram = matches!(self.flavor, Flavor::Telegram(_));
         let chars: Vec<char> = t.chars().collect();
         for (i, &c) in chars.iter().enumerate() {
+            if telegram && matches!(c, '*' | '_' | '~' | '|') {
+                // Telegram only pairs doubled markers (`**`, `__`, `~~`, `||`): break
+                // every run of two or more, keep single ones as typed.
+                let doubled = chars.get(i + 1) == Some(&c)
+                    || (i > 0 && chars[i - 1] == c)
+                    || (i == 0 && out.ends_with(c))
+                    || (i + 1 == chars.len() && next == Some(c));
+                out.push(if doubled { lookalike(c) } else { c });
+                continue;
+            }
             if !matches!(c, '*' | '_' | '~' | '`') {
                 out.push(c);
                 continue;
@@ -327,6 +380,55 @@ fn flatten_quotes(blocks: &[Block]) -> Vec<Block> {
 mod tests {
     use super::*;
     use crate::ast::parse;
+
+    fn tg(md: &str) -> String {
+        render(
+            &parse(md),
+            Flavor::Telegram(&TelegramOptions::default()),
+            &Labels::default(),
+        )
+    }
+
+    #[test]
+    fn telegram_uses_doubled_markers() {
+        assert_eq!(tg("**a** _b_ ~~c~~ `d`"), "**a** __b__ ~~c~~ `d`");
+        assert_eq!(tg("## Ação"), "**Ação**");
+        assert_eq!(tg("- um\n- dois"), "• um\n• dois");
+        assert_eq!(tg("1. um\n2. dois"), "1. um\n2. dois");
+        assert_eq!(tg("```\nx = 1\n```"), "```\nx = 1\n```");
+    }
+
+    #[test]
+    fn telegram_breaks_literal_doubled_markers_only() {
+        // Single markers mean nothing to Telegram and stay as typed.
+        assert_eq!(tg("2 * 3 = 6, snake_case"), "2 * 3 = 6, snake_case");
+        // Runs that Telegram would pair up become look-alikes.
+        assert_eq!(tg(r"a\*\*b\*\* and \_\_x\_\_"), "a∗∗b∗∗ and ˍˍxˍˍ");
+        assert_eq!(tg("spoiler ||no||"), "spoiler ∣∣no∣∣");
+    }
+
+    #[test]
+    fn telegram_offers_html_unless_turned_off() {
+        let labels = Labels::default();
+        let rich = crate::render::convert(
+            "# T\n\n**b**",
+            &crate::render::Format::Telegram(TelegramOptions::default()),
+            &labels,
+        );
+        assert_eq!(rich.plain, "**T**\n\n**b**");
+        let html = rich.html.expect("html");
+        assert!(html.contains("<strong>b</strong>"), "{html}");
+        assert!(!html.contains("<h1"), "{html}");
+        let text_only = crate::render::convert(
+            "**b**",
+            &crate::render::Format::Telegram(TelegramOptions {
+                rich_text: false,
+                ..TelegramOptions::default()
+            }),
+            &labels,
+        );
+        assert_eq!(text_only.html, None);
+    }
 
     fn wa(md: &str) -> String {
         render(

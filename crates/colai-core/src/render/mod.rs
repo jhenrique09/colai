@@ -19,6 +19,7 @@ pub struct Output {
 pub enum Format {
     Html(HtmlOptions),
     Whatsapp(WhatsappOptions),
+    Telegram(TelegramOptions),
     Plain,
     Passthrough,
 }
@@ -115,6 +116,30 @@ pub struct WhatsappOptions {
     pub literal_markers: LiteralMarkers,
 }
 
+/// Telegram: its own markers (`**bold**`, `__italic__`, `~~strike~~`, `` `code` ``,
+/// ```` ```blocks``` ````), which Telegram turns into formatting when the message is sent,
+/// plus the same content as HTML for Telegram builds that keep pasted formatting.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TelegramOptions {
+    pub uppercase_headings: bool,
+    pub tables: TextTables,
+    pub literal_markers: LiteralMarkers,
+    /// Also offer the HTML version on the clipboard.
+    pub rich_text: bool,
+}
+
+impl Default for TelegramOptions {
+    fn default() -> Self {
+        TelegramOptions {
+            uppercase_headings: false,
+            tables: TextTables::Monospace,
+            literal_markers: LiteralMarkers::Lookalike,
+            rich_text: true,
+        }
+    }
+}
+
 /// Parses and renders `text` with `format`.
 pub fn convert(text: &str, format: &Format, labels: &Labels) -> Output {
     match format {
@@ -140,6 +165,18 @@ pub fn render(doc: &Document, format: &Format, labels: &Labels) -> Option<Output
         Format::Whatsapp(opts) => Output {
             plain: text::render(doc, text::Flavor::Whatsapp(opts), labels),
             html: None,
+        },
+        Format::Telegram(opts) => Output {
+            plain: text::render(doc, text::Flavor::Telegram(opts), labels),
+            html: opts.rich_text.then(|| {
+                // Telegram has no tables or headings: monospace blocks and bold lines.
+                let html_opts = HtmlOptions {
+                    headings: HeadingStyle::Bold,
+                    tables: HtmlTables::Monospace,
+                    ..HtmlOptions::default()
+                };
+                html::render(doc, &html_opts, labels)
+            }),
         },
         Format::Plain => Output {
             plain: text::render(doc, text::Flavor::Plain, labels),

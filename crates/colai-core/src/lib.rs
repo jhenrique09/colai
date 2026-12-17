@@ -15,5 +15,5 @@ pub use ast::{Document, parse};
 pub use detect::{Score, Sensitivity, Signals, detect};
 pub use render::{
     CodeStyle, Format, HeadingStyle, HtmlOptions, HtmlTables, Labels, LiteralMarkers, NestedLists,
-    Output, TextTables, WhatsappOptions, convert, render,
+    Output, TelegramOptions, TextTables, WhatsappOptions, convert, render,
 };

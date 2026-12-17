@@ -79,6 +79,35 @@ Links e imagens
 - Perigoso: clique
 - Imagem: [imagem: logo da empresa] https://example.com/logo.png
 - Imagem sem alt: [imagem] https://example.com/a.png
+===== telegram (default) · html =====
+<p>
+<strong>Links e imagens</strong>
+</p>
+<ul>
+<li>Link normal: <a href="https://google.com">Google</a>
+</li>
+<li>Autolink: <a href="https://rust-lang.org">https://rust-lang.org</a>
+</li>
+<li>E-mail: <a href="mailto:contato@example.com">contato@example.com</a>
+</li>
+<li>Texto igual à URL: <a href="https://x.com">https://x.com</a>
+</li>
+<li>Perigoso: clique</li>
+<li>Imagem: <a href="https://example.com/logo.png">logo da empresa</a>
+</li>
+<li>Imagem sem alt: <a href="https://example.com/a.png">imagem</a>
+</li>
+</ul>
+===== telegram (default) · plain alternative =====
+**Links e imagens**
+
+• Link normal: Google (https://google.com)
+• Autolink: https://rust-lang.org
+• E-mail: contato@example.com
+• Texto igual à URL: https://x.com
+• Perigoso: clique
+• Imagem: [imagem: logo da empresa] https://example.com/logo.png
+• Imagem sem alt: [imagem] https://example.com/a.png
 ===== plain =====
 Links e imagens
 

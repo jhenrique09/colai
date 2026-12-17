@@ -75,6 +75,31 @@ Texto com <b>tag inline</b> & "aspas" e 'apóstrofos'.
 *TÍTULO SETEXT*
 
 ———
+===== telegram (default) · html =====
+<blockquote>
+<p>Citação de um parágrafo.</p>
+<blockquote>
+<p>Citação aninhada com <strong>negrito</strong>.</p>
+</blockquote>
+</blockquote>
+<p>&lt;div class=&quot;x&quot;&gt;HTML cru vira texto&lt;/div&gt;</p>
+<p>Texto com &lt;b&gt;tag inline&lt;/b&gt; &amp; &quot;aspas&quot; e &#39;apóstrofos&#39;.</p>
+<p>
+<strong>Título setext</strong>
+</p>
+<hr>
+===== telegram (default) · plain alternative =====
+> Citação de um parágrafo.
+>
+> Citação aninhada com **negrito**.
+
+<div class="x">HTML cru vira texto</div>
+
+Texto com <b>tag inline</b> & "aspas" e 'apóstrofos'.
+
+**Título setext**
+
+———
 ===== plain =====
 > Citação de um parágrafo.
 >

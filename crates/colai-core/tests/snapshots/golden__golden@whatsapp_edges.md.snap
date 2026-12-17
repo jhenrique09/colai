@@ -81,6 +81,30 @@ quebra forçada.
 *em duas linhas*
 
 Código com crase: a`b e normal `x`.
+===== telegram (default) · html =====
+<p>Ênfase no meio da pa<strong>lav</strong>ra e no fim<strong>zinho</strong>.</p>
+<p>Literais escapados: *não é negrito*, _nem itálico_, 5 * 3 = 15, arquivo_final_v2.txt.</p>
+<p>Pontuação: (<strong>ok</strong>), &quot;<em>sim</em>&quot;, <s>não</s>!</p>
+<p>Quebra<br>de linha simples e<br>quebra forçada.</p>
+<p>
+<strong>negrito<br>em duas linhas</strong>
+</p>
+<p>Código com crase: <code>a`b</code> e normal <code>x</code>.</p>
+===== telegram (default) · plain alternative =====
+Ênfase no meio da palavra e no fimzinho.
+
+Literais escapados: *não é negrito*, _nem itálico_, 5 * 3 = 15, arquivo_final_v2.txt.
+
+Pontuação: (**ok**), "__sim__", ~~não~~!
+
+Quebra
+de linha simples e
+quebra forçada.
+
+**negrito**
+**em duas linhas**
+
+Código com crase: a`b e normal `x`.
 ===== plain =====
 Ênfase no meio da palavra e no fimzinho.
 
