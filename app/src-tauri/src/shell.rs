@@ -18,7 +18,6 @@ use colai_platform::{Accelerator, MacPlatform, Platform};
 use tauri::{
     ActivationPolicy, AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
-use tauri_plugin_notification::NotificationExt;
 
 use crate::dto::{DecisionDto, StatusDto};
 use crate::i18n::{self, Lang, t, t_args};
@@ -103,6 +102,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         accessibility = status.accessibility,
         "started"
     );
+    crate::notifier::init();
     LAST_ACCESSIBILITY.with(|c| c.set(Some(status.accessibility)));
     tray::create(&handle, &status)?;
     sync_autostart(&handle, &engine.config());
@@ -114,7 +114,6 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     if let Some(error) = load_error {
         tracing::error!("config not loaded, using the defaults: {error}");
         notify(
-            &handle,
             &t("notify-config-error-title"),
             &t("notify-config-error-body"),
         );
@@ -166,7 +165,6 @@ fn on_engine_event(event: EngineEvent) {
             tracing::warn!("config change rejected: {message}");
             let _ = app.emit("colai://config-error", &message);
             notify(
-                app,
                 &t("notify-config-error-title"),
                 &t("notify-config-error-body"),
             );
@@ -183,7 +181,7 @@ fn on_engine_event(event: EngineEvent) {
             } else {
                 t_args("notify-converted-body", &[("rule", rule), ("undo", undo)])
             };
-            notify(app, &t("notify-converted-title"), &body);
+            notify(&t("notify-converted-title"), &body);
         }
         EngineEvent::ShortcutError { shortcut, error } => {
             let key = format!("{shortcut}\u{0}{error}");
@@ -208,7 +206,6 @@ fn on_engine_event(event: EngineEvent) {
                     .unwrap_or_else(|| name.to_owned()),
             };
             notify(
-                app,
                 &t("notify-shortcut-error-title"),
                 &t_args("notify-shortcut-error-body", &[("shortcut", label)]),
             );
@@ -240,10 +237,8 @@ fn apply_language(app: &AppHandle, engine: &Engine<MacPlatform>, config: &Config
     }
 }
 
-pub fn notify(app: &AppHandle, title: &str, body: &str) {
-    if let Err(e) = app.notification().builder().title(title).body(body).show() {
-        tracing::warn!("could not show a notification: {e}");
-    }
+pub fn notify(title: &str, body: &str) {
+    crate::notifier::post(title, body);
 }
 
 /// Mirrors `launch_at_login` into a LaunchAgent. Skipped in debug builds, which would

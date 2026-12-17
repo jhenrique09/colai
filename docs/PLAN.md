@@ -213,7 +213,7 @@ The icon changes with the state. Runs as `ActivationPolicy::Accessory` (no Dock 
 **Phase 3 — Engine + config.** ✅ *Implemented in `crates/colai-engine` (27 tests with `FakePlatform`). Hot reload by polling the mtime every 2 s (no `notify`: works with editors that replace the file). Manual test: `cargo run -p colai-engine --example headless`.* Rule matching, pipeline with invariants and watchdog, restore, undo, pause, TOML config with hot reload and migrations, presets.
 
 **Phase 4 — Tauri app.** ✅ implemented (the full manual test is still pending). Backend in `app/src-tauri` (tray, notifications, the commands in `app/src/lib/api.ts`, a settings window that turns into a regular app while open, autostart only in release builds, `COLAI_CONFIG` for tests); Svelte UI in `app/src` with a mock mode for the browser; strings in `locales/*/{app,ui}.ftl`.
-- Menu bar and notifications (`tauri-plugin-notification`)
+- Menu bar and notifications (`UNUserNotificationCenter` through `objc2-user-notifications`; `tauri-plugin-notification` posts through the deprecated `NSUserNotificationCenter`, which shows nothing on current macOS)
 - autostart, single-instance (`tauri-plugin-autostart`, `tauri-plugin-single-instance`)
 - Svelte screens, onboarding and complete i18n
 - minimal capabilities and strict CSP

@@ -438,7 +438,6 @@ pub fn check(app: &AppHandle, manual: bool) {
                 set_state(&app, state);
                 if first_time || manual {
                     shell::notify(
-                        &app,
                         &t("notify-update-available-title"),
                         &t_args("notify-update-available-body", &[("version", version)]),
                     );
@@ -449,14 +448,16 @@ pub fn check(app: &AppHandle, manual: bool) {
                 let now = SystemTime::now()
                     .duration_since(UNIX_EPOCH)
                     .map_or(0, |d| d.as_millis() as u64);
+                tracing::info!(manual, "up to date");
                 set_state(&app, UpdateState::UpToDate { checked_at_ms: now });
                 if manual {
-                    shell::notify(&app, &t("app-name"), &t("notify-update-none"));
+                    shell::notify(&t("app-name"), &t("notify-update-none"));
                 }
             }
             Err(e) => {
                 tracing::warn!("update check failed: {e:?}");
                 if manual {
+                    shell::notify(&t("notify-update-failed-title"), &e.message());
                     set_state(
                         &app,
                         UpdateState::Failed {
@@ -553,7 +554,7 @@ pub fn install(app: &AppHandle) {
                         message: message.clone(),
                     },
                 );
-                shell::notify(&app, &t("notify-update-failed-title"), &message);
+                shell::notify(&t("notify-update-failed-title"), &message);
             }
         }
     });
@@ -717,7 +718,6 @@ pub fn announce_if_updated(app: &AppHandle) {
     if std::env::args().any(|a| a == "--after-update") {
         let version = app.package_info().version.to_string();
         shell::notify(
-            app,
             &t("app-name"),
             &t_args("notify-updated", &[("version", version)]),
         );

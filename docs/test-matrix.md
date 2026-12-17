@@ -65,6 +65,7 @@ Use made-up text only. A good input is
 
 | # | Step | Expected | Result |
 | --- | --- | --- | --- |
+| G0 | First start of a release build | macOS asks to allow notifications; Colaí is listed in System Settings → Notifications | |
 | G1 | Change the language | Window, menu and notifications switch without a restart | |
 | G2 | Notifications off; then "only the first time in each app" | No notification; then one per app per session | |
 | G3 | Add an app from the running list; by "capture focused app" | Rule created with the right bundle id (and title for a tab) | |
@@ -79,6 +80,7 @@ Use made-up text only. A good input is
 | --- | --- | --- | --- |
 | U1 | With an older version installed in Applications, menu → Check for Updates | "Update to X…" appears; a notification once | |
 | U2 | Update to X | Progress in Settings → General; the app restarts as X; "Updated to X" notification | |
+| U1b | Menu → Check for Updates on the latest version | A "you have the latest version" notification, also while the menu is open | |
 | U3 | After U2, paste in Teams | Still works: Accessibility was kept | |
 | U4 | The old version | In the Trash | |
 | U5 | Run from the mounted disk image, then check for updates | "Update" opens the release page instead | |

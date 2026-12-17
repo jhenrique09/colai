@@ -22,6 +22,8 @@
   both versions are signed with the project's certificate (0.1.x builds were not).
   Remove Colaí from System Settings → Privacy & Security → Accessibility and allow
   it again.
+- **No notifications.** Allow them for Colaí in System Settings → Notifications;
+  macOS asks once, the first time Colaí starts.
 - **Telegram shows `**` instead of bold.** Telegram applies its markers when the
   message is sent, not while you type. If your Telegram version keeps them, try
   turning off the rich text option of the Telegram format (Settings → Formats) and

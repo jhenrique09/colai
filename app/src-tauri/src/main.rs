@@ -9,6 +9,7 @@ mod commands;
 mod dto;
 mod i18n;
 mod logging;
+mod notifier;
 mod shell;
 mod tray;
 mod updater;
@@ -23,7 +24,6 @@ fn main() {
             let handle = app.clone();
             let _ = app.run_on_main_thread(move || shell::open_settings(&handle, None));
         }))
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             // Tells a start at login (stay in the menu bar) from one by the user.
