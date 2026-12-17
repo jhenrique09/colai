@@ -1,4 +1,4 @@
-//! Budget from PLAN.md: < 5 ms to convert 100 KB.
+//! Budget from docs/PLAN.md: < 5 ms to convert 100 KB.
 //! Run with `cargo bench -p colai-core`.
 
 use colai_core::{Format, HtmlOptions, Labels, WhatsappOptions, convert, detect};

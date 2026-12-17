@@ -1,21 +1,21 @@
-# Matriz de fidelidade
+# Fidelity matrix
 
-Objetivo: descobrir quais construções de markdown sobrevivem ao colar em cada app, para
-definir as opções dos presets (`headings`, `tables`, `nested_lists`, `code`) e a estratégia
-do perfil WhatsApp. Ver `PLAN.md` §5 (limitação 6) e §6 (Fase 0, spike 3).
+Goal: find out which markdown constructs survive pasting into each app, in order to
+define the preset options (`headings`, `tables`, `nested_lists`, `code`) and the strategy
+for the WhatsApp profile. See [`PLAN.md`](PLAN.md) §5 (limitation 6) and §6 (Phase 0, spike 3).
 
-## Como testar
+## How to test
 
-Os arquivos de exemplo ficam em `docs/fidelity-samples/`, gerados a partir do `colai-core`:
-um `.html` (perfil HTML) e um `.txt` (perfil WhatsApp/texto) por construção, mais um
-arquivo com todas as construções juntas (`todas.*`). Para gerar de novo depois de mudar um
-renderizador:
+The sample files live in `docs/fidelity-samples/`, generated from `colai-core`:
+one `.html` (HTML profile) and one `.txt` (WhatsApp/text profile) per construct, plus a
+file with all constructs together (`todas.*`). To regenerate them after changing a
+renderer:
 
 ```sh
 cargo run -p colai-core --example fidelity_samples -- docs/fidelity-samples
 ```
 
-Para cada arquivo e cada app:
+For each file and each app:
 
 ```sh
 cd spikes
@@ -23,81 +23,81 @@ cd spikes
                                 --text ../docs/fidelity-samples/<construcao>.txt --no-restore
 ```
 
-1. Com o spike rodando, vá para o app e cole com ⌘V no campo de mensagem.
-2. Anote o resultado na tabela e, quando o app ler os dois tipos, qual ele usou (o log mostra cada leitura).
-3. Encerre o spike com Ctrl+C antes do próximo arquivo.
+1. With the spike running, go to the app and paste with ⌘V into the message field.
+2. Record the result in the table and, when the app reads both types, which one it used (the log shows each read).
+3. Stop the spike with Ctrl+C before the next file.
 
-Para o WhatsApp, teste também só o texto (`--text` sem `--html`), que é o que o perfil `whatsapp` grava.
+For WhatsApp, also test the text alone (`--text` without `--html`), which is what the `whatsapp` profile writes.
 
-Legenda: ✅ igual ao esperado · ⚠️ parcial (descrever) · ❌ perdido ou quebrado · — não testado
+Legend: ✅ as expected · ⚠️ partial (describe) · ❌ lost or broken · — not tested
 
-## Perfil HTML
+## HTML profile
 
-| Construção | Teams desktop | Teams web | Outlook | WhatsApp desktop | WhatsApp web |
+| Construct | Teams desktop | Teams web | Outlook | WhatsApp desktop | WhatsApp web |
 |---|---|---|---|---|---|
-| Títulos (`<h1>`–`<h3>`) | ⚠️ h2/h3 em negrito ok; h1 maior porém **sem negrito** (peso leve) | — | — | — | — |
-| Títulos como negrito | — | — | — | — | — |
-| Negrito | ✅ | — | — | — | — |
-| Itálico | ✅ | — | — | — | — |
-| Riscado | ✅ | — | — | — | — |
-| Código inline | ✅ (caixa monoespaçada) | — | — | — | — |
-| Bloco de código (`<pre>`) | ✅ bloco com borda, numeração de linhas e indentação preservada | — | — | — | — |
-| Bloco de código (inline-styled) | — (a amostra `todas` usou `<pre>`) | — | — | — | — |
-| Lista | ✅ | — | — | — | — |
-| Lista numerada | ✅ | — | — | — | — |
-| Lista aninhada (nativa) | ✅ 3 níveis com marcadores •/◦/▪ | — | — | — | — |
-| Lista aninhada (flatten) | — | — | — | — | — |
-| Task list (☐/☑) | ✅ (após a correção do parser) | — | — | — | — |
-| Tabela (HTML) | ⚠️ bordas e cabeçalho ok; **alinhamento `text-align` ignorado** (tudo à esquerda) | — | — | — | — |
-| Tabela (monoespaçada) | — | — | — | — | — |
-| Link | ✅ clicável | — | — | — | — |
-| Citação | ✅ bloco com barra lateral | — | — | — | — |
-| Regra horizontal | ✅ | — | — | — | — |
-| Acentos e emoji (UTF-8) | ✅ acentos, CJK e emoji | — | — | — | — |
+| Headings (`<h1>`–`<h3>`) | ⚠️ h2/h3 bold ok; h1 larger but **not bold** (light weight) | — | — | — | — |
+| Headings as bold | — | — | — | — | — |
+| Bold | ✅ | — | — | — | — |
+| Italic | ✅ | — | — | — | — |
+| Strikethrough | ✅ | — | — | — | — |
+| Inline code | ✅ (monospaced box) | — | — | — | — |
+| Code block (`<pre>`) | ✅ bordered block, line numbers and indentation preserved | — | — | — | — |
+| Code block (inline-styled) | — (the `todas` sample used `<pre>`) | — | — | — | — |
+| List | ✅ | — | — | — | — |
+| Numbered list | ✅ | — | — | — | — |
+| Nested list (native) | ✅ 3 levels with •/◦/▪ markers | — | — | — | — |
+| Nested list (flatten) | — | — | — | — | — |
+| Task list (☐/☑) | ✅ (after the parser fix) | — | — | — | — |
+| Table (HTML) | ⚠️ borders and header ok; **`text-align` alignment ignored** (everything left-aligned) | — | — | — | — |
+| Table (monospaced) | — | — | — | — | — |
+| Link | ✅ clickable | — | — | — | — |
+| Blockquote | ✅ block with a side bar | — | — | — | — |
+| Horizontal rule | ✅ | — | — | — | — |
+| Accents and emoji (UTF-8) | ✅ accents, CJK and emoji | — | — | — | — |
 
-**WhatsApp desktop com HTML + texto no clipboard (17/12/2026):** ele lê `public.html` primeiro e
-depois `public.utf8-plain-text`, mas a mensagem mostrada vem do **texto** (a tabela saiu com o
-separador `-+-`, que só existe na saída de texto). Resposta à pergunta 6 do §7: o WhatsApp Desktop
-não usa o HTML colado, e o perfil `whatsapp` está certo em gravar só texto.
+**WhatsApp desktop with HTML + text on the clipboard (17 December 2026):** it reads `public.html` first and
+then `public.utf8-plain-text`, but the message shown comes from the **text** (the table came out with the
+`-+-` separator, which only exists in the text output). Answer to question 6 of §7: WhatsApp Desktop
+does not use pasted HTML, and the `whatsapp` profile is right to write text only.
 
-**Atenção:** a amostra `todas.html` usa as opções padrão em tudo, então as variantes
-(inline-styled, flatten, tabela monoespaçada, títulos em negrito) só são testadas com os arquivos
-individuais.
+**Note:** the `todas.html` sample uses the default options for everything, so the variants
+(inline-styled, flatten, monospaced table, bold headings) are only tested with the individual
+files.
 
-## Perfil WhatsApp (texto)
+## WhatsApp profile (text)
 
-| Construção | WhatsApp desktop | WhatsApp web |
+| Construct | WhatsApp desktop | WhatsApp web |
 |---|---|---|
-| Títulos (`*TÍTULO*`) | ✅ negrito | — |
-| Negrito (`*x*`) | ✅ | — |
-| Itálico (`_x_`) | ✅ | — |
-| Riscado (`~x~`) | ✅ | — |
-| Código inline (`` `x` ``) | ✅ monoespaçado | — |
-| Bloco de código (```` ``` ````) | ✅ monoespaçado, indentação preservada | — |
-| Lista (`- `) | ✅ o WhatsApp mostra como • | — |
-| Lista numerada (`1. `) | ✅ | — |
-| Lista aninhada (indentada) | ⚠️ legível: os subníveis ficam como `- ` indentado (o WhatsApp só converte em • no 1º nível) | — |
-| Task list (☐/☑) | ✅ (após a correção do parser) | — |
-| Tabela (bloco monoespaçado) | ✅ colunas alinhadas | — |
-| Tabela (`campo: valor`) | — | — |
-| Acentos e emoji | ✅ | — |
-| Link (`texto (url)`) | ✅ url clicável | — |
-| Citação (`> `) | ✅ barra lateral | — |
-| Regra horizontal | ✅ `———` | — |
-| `*`, `_`, `~` literais neutralizados | ✅ com sósias (`∗` `ˍ` `∼` `ˋ`), visualmente iguais e sem formatação. (U+200B **não** funciona: o WhatsApp formata mesmo assim) | — |
-| Ênfase no meio de palavra removida | ✅ | — |
+| Headings (`*TÍTULO*`) | ✅ bold | — |
+| Bold (`*x*`) | ✅ | — |
+| Italic (`_x_`) | ✅ | — |
+| Strikethrough (`~x~`) | ✅ | — |
+| Inline code (`` `x` ``) | ✅ monospaced | — |
+| Code block (```` ``` ````) | ✅ monospaced, indentation preserved | — |
+| List (`- `) | ✅ WhatsApp shows it as • | — |
+| Numbered list (`1. `) | ✅ | — |
+| Nested list (indented) | ⚠️ readable: sub-levels stay as indented `- ` (WhatsApp only converts to • at the 1st level) | — |
+| Task list (☐/☑) | ✅ (after the parser fix) | — |
+| Table (monospaced block) | ✅ columns aligned | — |
+| Table (`campo: valor`) | — | — |
+| Accents and emoji | ✅ | — |
+| Link (`texto (url)`) | ✅ clickable url | — |
+| Blockquote (`> `) | ✅ side bar | — |
+| Horizontal rule | ✅ `———` | — |
+| Literal `*`, `_`, `~` neutralized | ✅ with look-alikes (`∗` `ˍ` `∼` `ˋ`), visually identical and unformatted. (U+200B does **not** work: WhatsApp formats anyway) | — |
+| Intraword emphasis removed | ✅ | — |
 
-## Conclusões para os presets
+## Conclusions for the presets
 
-Parcial (Teams desktop e WhatsApp desktop, 17/12/2026):
+Partial (Teams desktop and WhatsApp desktop, 17 December 2026):
 
-- **teams:** tudo funciona com as opções padrão, exceto o `<h1>`, que o Teams mostra grande e
-  **sem negrito**. Opções: `headings = "bold"` ou um modo novo que rebaixa h1→h2 (o h2 fica bom).
-  O alinhamento das colunas é ignorado (aceitável).
-- **whatsapp:** só texto (o app ignora o HTML colado). Tudo ok; listas aninhadas ficam com `- `
-  indentado a partir do 2º nível (aceitável). Literais neutralizados com caracteres sósias (validado).
+- **teams:** everything works with the default options except `<h1>`, which Teams shows large and
+  **not bold**. Options: `headings = "bold"` or a new mode that demotes h1→h2 (h2 looks good).
+  Column alignment is ignored (acceptable).
+- **whatsapp:** text only (the app ignores pasted HTML). Everything ok; nested lists stay as indented
+  `- ` from the 2nd level on (acceptable). Literals neutralized with look-alike characters (validated).
 
-| Preset | headings | tables | nested_lists | code | Observações |
+| Preset | headings | tables | nested_lists | code | Notes |
 |---|---|---|---|---|---|
 | teams | | | | | |
 | outlook | | | | | |

@@ -1,7 +1,7 @@
 //! Colaí platform layer.
 //!
 //! The [`Platform`] trait is everything the engine needs from the OS. It is deliberately
-//! free of AppKit types so another backend (Windows, see PLAN.md Appendix A) can be added
+//! free of AppKit types so another backend (Windows, see docs/PLAN.md Appendix A) can be added
 //! without touching the engine.
 //!
 //! Threading: implementations are single-threaded and must be used from the thread that
