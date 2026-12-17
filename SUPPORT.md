@@ -19,8 +19,8 @@
   without converting. Lower the sensitivity in Settings → General if it happens
   often.
 - **After an update the permission stopped working.** Updates keep it, as long as
-  both versions are signed with the project's certificate (0.1.x builds were not).
-  Remove Colaí from System Settings → Privacy & Security → Accessibility and allow
+  both versions are signed with the project's certificate (every release is; a
+  build of your own is not). Remove Colaí from System Settings → Privacy & Security → Accessibility and allow
   it again.
 - **No notifications.** Allow them for Colaí in System Settings → Notifications;
   macOS asks once, the first time Colaí starts.
