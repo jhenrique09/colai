@@ -457,3 +457,24 @@ fn status_events_follow_focus() {
         .collect();
     assert_eq!(statuses, vec![(Some("Teams".into()), true), (None, false)]);
 }
+
+#[test]
+fn decision_events_are_sent_and_updated() {
+    let h = setup();
+    h.fake.focus(TEAMS, None);
+    h.fake.copy_text(MD);
+    h.paste_and_settle();
+    let updates: Vec<(u64, u32, Option<bool>)> = h
+        .events
+        .borrow()
+        .iter()
+        .filter_map(|e| match e {
+            EngineEvent::Decision(d) => Some((d.id, d.reads, d.restored)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        updates,
+        vec![(1, 0, None), (1, 1, None), (1, 2, None), (1, 2, Some(true))]
+    );
+}

@@ -1,4 +1,4 @@
-//! The paste pipeline (PLAN.md §2.3).
+//! The paste pipeline (docs/PLAN.md §2.3).
 //!
 //! **Safety invariant: the user's ⌘V never breaks.** Every intercepted ⌘V ends in exactly
 //! one synthetic ⌘V: with the conversion when everything went right, with the original
@@ -100,6 +100,8 @@ pub struct Status {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineEvent {
+    /// A decision was added to the timeline, or updated (reads, restore). Same `id` = update.
+    Decision(Decision),
     Converted {
         rule: String,
         app: Option<String>,
@@ -236,6 +238,11 @@ impl<P: Platform + 'static> Engine<P> {
     /// Events for the UI (tray, notifications). Replaces any previous listener.
     pub fn set_listener(&self, listener: EngineListener) {
         self.inner.borrow_mut().listener = Some(listener);
+    }
+
+    /// Localised words for the converters (e.g. after a language change).
+    pub fn set_labels(&self, labels: Labels) {
+        self.inner.borrow_mut().labels = labels;
     }
 
     pub fn platform(&self) -> Rc<P> {
@@ -481,6 +488,7 @@ impl<P: Platform + 'static> Inner<P> {
         if self.timeline.len() == TIMELINE_LEN {
             self.timeline.pop_front();
         }
+        self.outbox.push(EngineEvent::Decision(d.clone()));
         self.timeline.push_back(d);
         id
     }
@@ -603,6 +611,8 @@ impl<P: Platform + 'static> Inner<P> {
         let (generation, guard, decision) = (cycle.generation, cycle.guard, cycle.decision);
         if let Some(d) = self.decision_mut(decision) {
             d.reads += 1;
+            let d = d.clone();
+            self.outbox.push(EngineEvent::Decision(d));
         }
         let weak = self.me.clone();
         self.platform.schedule(
@@ -643,6 +653,8 @@ impl<P: Platform + 'static> Inner<P> {
         };
         if let Some(d) = self.decision_mut(cycle.decision) {
             d.restored = Some(restored);
+            let d = d.clone();
+            self.outbox.push(EngineEvent::Decision(d));
         }
     }
 
