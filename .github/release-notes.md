@@ -8,10 +8,13 @@ Colaí @VERSION@ for macOS 13 or later, on Apple silicon and Intel Macs.
 3. Follow the welcome window: it asks for the **Accessibility** permission, which
    Colaí needs to read the focused window's title and to paste for you.
 
+Already have Colaí? It updates itself: menu bar → **Update to @VERSION@…**, or
+Settings → General → Updates.
+
 > [!NOTE]
-> Unless this release says it is notarized, the app is signed ad hoc. After an
-> update, macOS may treat it as a new app: remove Colaí from **Privacy & Security →
-> Accessibility** and allow it again.
+> Colaí is signed with the project's own certificate, not an Apple Developer ID, so
+> macOS asks you to allow it once (step 2). Updates keep the Accessibility
+> permission. Coming from 0.1.x or earlier builds, allow it once more.
 
 Colaí never stores, logs or sends what you copy. See the
 [README](https://github.com/jhenrique09/colai#privacy) for details.

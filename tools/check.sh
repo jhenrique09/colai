@@ -30,6 +30,16 @@ echo "==> UI: install, type check, build, translations"
     pnpm check-i18n
 )
 
+echo "==> Tauri versions (the Rust crate and the JS API must share major.minor)"
+python3 - << 'PY'
+import json, re, sys
+lock = open("Cargo.lock").read()
+rust = re.search(r'name = "tauri"\nversion = "(\d+\.\d+)', lock).group(1)
+js = json.load(open("app/node_modules/@tauri-apps/api/package.json"))["version"]
+if not js.startswith(rust + "."):
+    sys.exit(f"tauri crate {rust}.x but @tauri-apps/api {js}: update them together")
+PY
+
 exclude=()
 if [[ "$(uname -s)" != Darwin ]]; then
     exclude=(--exclude colai-app)

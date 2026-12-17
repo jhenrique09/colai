@@ -8,10 +8,13 @@
 # - Pushing a branch ci/<anything> builds the app and keeps it as a workflow
 #   artifact, without a release: the way to try a change to this workflow.
 #
-# Signing: without secrets the app is signed ad hoc. macOS then asks people to
-# allow it once (System Settings, Privacy & Security, "Open Anyway"), and the
-# Accessibility permission has to be granted again after each update. With these
-# repository secrets Tauri signs it with a Developer ID and notarizes it:
+# Signing (tools/package-app.sh has the details):
+# - COLAI_SIGNING_P12 (base64) and COLAI_SIGNING_PASSWORD: the project's self-signed
+#   certificate. macOS asks people to allow the app once (System Settings, Privacy &
+#   Security, "Open Anyway"); the Accessibility permission then survives updates.
+# - Without any secret the app is signed ad hoc, and the permission has to be
+#   granted again after each update.
+# - With these, Tauri signs with a Developer ID and notarizes instead:
 #   APPLE_CERTIFICATE            base64 of the "Developer ID Application" .p12
 #   APPLE_CERTIFICATE_PASSWORD   its password
 #   APPLE_SIGNING_IDENTITY       e.g. "Developer ID Application: Name (TEAMID)"
@@ -65,9 +68,6 @@ jobs:
     needs: version
     runs-on: macos-15
     timeout-minutes: 60
-    env:
-      # Secrets cannot be read in a step's condition; whether one is set can.
-      HAS_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -103,6 +103,8 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          COLAI_SIGNING_P12: ${{ secrets.COLAI_SIGNING_P12 }}
+          COLAI_SIGNING_PASSWORD: ${{ secrets.COLAI_SIGNING_PASSWORD }}
         run: tools/package-app.sh
 
       - uses: actions/upload-artifact@v7
