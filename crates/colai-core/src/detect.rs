@@ -215,16 +215,16 @@ fn looks_like_code(line: &str) -> bool {
         return true;
     }
     // Assignments like `x = 1` / `foo.bar = baz`.
-    if let Some((lhs, _)) = t.split_once(" = ") {
-        if is_identifier_path(lhs.trim()) {
-            return true;
-        }
+    if let Some((lhs, _)) = t.split_once(" = ")
+        && is_identifier_path(lhs.trim())
+    {
+        return true;
     }
     // Calls like `print(df.head())` / `console.log(x)`.
-    if t.ends_with(')') {
-        if let Some((callee, _)) = t.split_once('(') {
-            return is_identifier_path(callee);
-        }
+    if t.ends_with(')')
+        && let Some((callee, _)) = t.split_once('(')
+    {
+        return is_identifier_path(callee);
     }
     false
 }

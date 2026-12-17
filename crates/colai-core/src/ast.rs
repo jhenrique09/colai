@@ -515,12 +515,12 @@ mod tests {
 
     #[test]
     fn email_autolink_gets_mailto() {
-        let doc = parse("<a@b.com>");
+        let doc = parse("<a@example.com>");
         let Block::Paragraph(p) = &doc.blocks[0] else {
             panic!()
         };
         assert!(
-            matches!(&p[0], Inline::Link { url, kind: LinkKind::Autolink, .. } if url == "mailto:a@b.com")
+            matches!(&p[0], Inline::Link { url, kind: LinkKind::Autolink, .. } if url == "mailto:a@example.com")
         );
     }
 }

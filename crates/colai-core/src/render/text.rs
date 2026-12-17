@@ -381,7 +381,7 @@ mod tests {
             wa("[site](https://x.com) <https://y.com> [https://z.com](https://z.com)"),
             "site (https://x.com) https://y.com https://z.com"
         );
-        assert_eq!(wa("<a@b.com>"), "a@b.com");
+        assert_eq!(wa("<a@example.com>"), "a@example.com");
     }
 
     #[test]
