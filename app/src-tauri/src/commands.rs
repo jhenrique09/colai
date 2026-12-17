@@ -16,6 +16,7 @@ use tauri::AppHandle;
 use crate::dto::{AppStateDto, DecisionDto, FocusedAppDto, PreviewDto, RunningAppDto, StatusDto};
 use crate::i18n;
 use crate::shell::{self, engine};
+use crate::updater;
 
 const OWN_BUNDLE_ID: &str = "dev.colai.app";
 /// Larger texts are not previewed (the UI has a textarea, not a file picker).
@@ -31,6 +32,8 @@ pub fn get_state(app: AppHandle) -> Result<AppStateDto, String> {
         language: i18n::lang().tag(),
         onboarded: shell::onboarded(),
         version: app.package_info().version.to_string(),
+        update: updater::state(),
+        can_self_update: updater::can_self_update(),
     })
 }
 
@@ -189,4 +192,27 @@ pub fn open_logs_folder() -> Result<(), String> {
 #[tauri::command]
 pub fn finish_onboarding() -> Result<(), String> {
     shell::finish_onboarding()
+}
+
+#[tauri::command]
+pub fn update_state() -> updater::UpdateState {
+    updater::state()
+}
+
+/// Looks for a new release now; the result arrives as `colai://update`.
+#[tauri::command]
+pub fn check_update(app: AppHandle) {
+    updater::check(&app, true);
+}
+
+/// Installs the available release and restarts (or opens its page when this copy
+/// can't replace itself).
+#[tauri::command]
+pub fn install_update(app: AppHandle) {
+    updater::install(&app);
+}
+
+#[tauri::command]
+pub fn open_release_page(app: AppHandle) {
+    updater::open_release_page(&app);
 }

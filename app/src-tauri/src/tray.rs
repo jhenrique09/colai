@@ -11,6 +11,7 @@ use tauri::{AppHandle, Wry};
 
 use crate::i18n::{t, t_args};
 use crate::shell;
+use crate::updater::UpdateState;
 
 const TRAY_ID: &str = "colai";
 
@@ -48,6 +49,7 @@ struct Items {
     pause_60: MenuItem<Wry>,
     pause_forever: MenuItem<Wry>,
     resume: MenuItem<Wry>,
+    update: MenuItem<Wry>,
 }
 
 thread_local! {
@@ -59,8 +61,7 @@ pub fn create(app: &AppHandle, status: &Status) -> tauri::Result<()> {
     let menu = build_menu(app)?;
     let kind = IconKind::of(status);
     TrayIconBuilder::with_id(TRAY_ID)
-        .icon(kind.image())
-        .icon_as_template(true)
+        .icon_templated(kind.image())
         .tooltip(t("app-name"))
         .menu(&menu)
         .show_menu_on_left_click(true)
@@ -84,6 +85,35 @@ pub fn relocalize(app: &AppHandle, status: &Status) {
         Err(e) => tracing::error!("could not rebuild the menu: {e}"),
     }
     update(app, status);
+    set_update(app, &crate::updater::state());
+}
+
+/// The update line: "Check for updates", "Update to 0.2.0", "Updating… 40%".
+pub fn set_update(_app: &AppHandle, state: &UpdateState) {
+    let (text, enabled) = match state {
+        UpdateState::Checking => (t("tray-update-checking"), false),
+        UpdateState::Available { version, .. } => (
+            t_args("tray-update-available", &[("version", version.clone())]),
+            true,
+        ),
+        UpdateState::Installing { fraction, .. } => (
+            t_args(
+                "tray-update-installing",
+                &[(
+                    "percent",
+                    fraction.map_or(String::new(), |f| format!(" {:.0}%", f * 100.0)),
+                )],
+            ),
+            false,
+        ),
+        _ => (t("tray-update-check"), true),
+    };
+    ITEMS.with(|items| {
+        if let Some(items) = items.borrow().as_ref() {
+            let _ = items.update.set_text(text);
+            let _ = items.update.set_enabled(enabled);
+        }
+    });
 }
 
 pub fn update(app: &AppHandle, status: &Status) {
@@ -103,8 +133,7 @@ pub fn update(app: &AppHandle, status: &Status) {
     if ICON.with(|c| c.replace(Some(kind))) != Some(kind)
         && let Some(tray) = app.tray_by_id(TRAY_ID)
     {
-        let _ = tray.set_icon(Some(kind.image()));
-        let _ = tray.set_icon_as_template(true);
+        let _ = tray.set_icon_templated(Some(kind.image()));
     }
 }
 
@@ -147,6 +176,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let pause_forever = item("pause-forever", "tray-pause-indefinitely")?;
     let resume = item("resume", "tray-resume")?;
     let undo = item("undo", "tray-undo")?;
+    let update = item("update", "tray-update-check")?;
     let settings = item("settings", "tray-settings")?;
     let quit = item("quit", "tray-quit")?;
     let menu = Menu::with_items(
@@ -162,6 +192,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &undo,
             &PredefinedMenuItem::separator(app)?,
             &settings,
+            &update,
             &quit,
         ],
     )?;
@@ -172,6 +203,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             pause_60,
             pause_forever,
             resume,
+            update,
         })
     });
     Ok(menu)
@@ -183,6 +215,10 @@ fn on_menu(app: &AppHandle, id: &str) {
         ("status", _) => shell::open_settings(app, Some("permissions")),
         ("settings", _) => shell::open_settings(app, None),
         ("quit", _) => app.exit(0),
+        ("update", _) => match crate::updater::state() {
+            UpdateState::Available { .. } => crate::updater::install(app),
+            _ => crate::updater::check(app, true),
+        },
         ("pause-15", Ok(e)) => e.pause(Some(Duration::from_secs(15 * 60))),
         ("pause-60", Ok(e)) => e.pause(Some(Duration::from_secs(60 * 60))),
         ("pause-forever", Ok(e)) => e.pause(None),

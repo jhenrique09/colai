@@ -11,6 +11,7 @@ mod i18n;
 mod logging;
 mod shell;
 mod tray;
+mod updater;
 
 use tauri::RunEvent;
 
@@ -45,6 +46,10 @@ fn main() {
             commands::open_config_folder,
             commands::finish_onboarding,
             commands::open_logs_folder,
+            commands::update_state,
+            commands::check_update,
+            commands::install_update,
+            commands::open_release_page,
         ])
         .build(tauri::generate_context!())
         .expect("failed to start Colaí");

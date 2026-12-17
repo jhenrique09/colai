@@ -35,6 +35,10 @@ thread_local! {
     static LAST_ACCESSIBILITY: Cell<Option<bool>> = const { Cell::new(None) };
 }
 
+pub fn app() -> Option<&'static AppHandle> {
+    APP.get()
+}
+
 /// The engine, from the main thread.
 pub fn engine() -> Result<Engine<MacPlatform>, String> {
     ENGINE
@@ -101,6 +105,9 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     tray::create(&handle, &status)?;
     sync_autostart(&handle, &engine.config());
     schedule_accessibility_poll();
+
+    crate::updater::announce_if_updated(&handle);
+    crate::updater::schedule_automatic(crate::updater::FIRST_AUTO_CHECK);
 
     if let Some(error) = load_error {
         tracing::error!("config not loaded, using the defaults: {error}");

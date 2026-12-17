@@ -31,8 +31,11 @@ sys-locale = "0.3"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi", "std"] }
 tracing-appender = "0.2"
+ureq = "3"
+sha2 = "0.11"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-app-kit = "0.3"
+objc2-foundation = "0.3"
 libc = "0.2"

@@ -25,3 +25,21 @@ notify-converted-body-no-undo = Converted for { $rule }.
 
 # Inserted by the converters where an image was (WhatsApp/plain text).
 label-image = image
+
+tray-update-check = Check for Updates…
+tray-update-checking = Checking for updates…
+tray-update-available = Update to { $version }…
+tray-update-installing = Updating…{ $percent }
+
+notify-update-available-title = Colaí: update available
+notify-update-available-body = Version { $version } is out. Open the menu bar menu to update.
+notify-update-none = You have the latest version.
+notify-updated = Updated to version { $version }.
+notify-update-failed-title = Colaí: the update failed
+
+update-error-network = Could not reach GitHub ({ $error }).
+update-error-not-writable = Colaí cannot replace itself where it is. Move it to the Applications folder, or download the new version from the release page.
+update-error-checksum = The download is damaged (its checksum does not match). Nothing was changed.
+update-error-wrong-app = The release does not contain this app. Nothing was changed.
+update-error-signature = The new version is not signed like this one. Nothing was changed.
+update-error-install = Could not install the update: { $error }

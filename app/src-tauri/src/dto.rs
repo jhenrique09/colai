@@ -44,6 +44,9 @@ pub struct AppStateDto {
     pub language: &'static str,
     pub onboarded: bool,
     pub version: String,
+    pub update: crate::updater::UpdateState,
+    /// The app can replace itself (a release build, installed in a writable folder).
+    pub can_self_update: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
