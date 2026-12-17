@@ -25,6 +25,8 @@ use crate::i18n::{self, Lang, t, t_args};
 use crate::tray;
 
 pub const SETTINGS: &str = "settings";
+/// Passed by the login item, so a start at login stays in the menu bar.
+pub const AUTOSTART_ARG: &str = "--autostart";
 const ACCESSIBILITY_POLL: Duration = Duration::from_secs(2);
 
 static APP: OnceLock<AppHandle> = OnceLock::new();
@@ -117,11 +119,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             &t("notify-config-error-body"),
         );
     }
-    if !onboarded() {
-        open_settings(&handle, Some("onboarding"));
-    } else if let Ok(screen) = std::env::var("COLAI_OPEN") {
-        // For screenshots and manual tests: `COLAI_OPEN=diagnostics`.
-        open_settings(&handle, Some(&screen));
+    if let Some(screen) = startup_screen(onboarded(), status.accessibility) {
+        open_settings(&handle, screen.as_deref());
     }
     Ok(())
 }
@@ -249,16 +248,37 @@ pub fn notify(app: &AppHandle, title: &str, body: &str) {
 
 /// Mirrors `launch_at_login` into a LaunchAgent. Skipped in debug builds, which would
 /// register `target/debug/colai` to start at login.
+/// Which screen to show at start, if any (`Some(None)`: the default one). Opening
+/// Colaí by hand always shows the window, so it never seems not to start; only the
+/// login item and the restart after an update stay in the menu bar, unless something
+/// needs the user.
+fn startup_screen(onboarded: bool, accessibility: bool) -> Option<Option<String>> {
+    if !onboarded {
+        return Some(Some("onboarding".into()));
+    }
+    if !accessibility {
+        return Some(Some("permissions".into()));
+    }
+    if let Ok(screen) = std::env::var("COLAI_OPEN") {
+        // For screenshots and manual tests: `COLAI_OPEN=diagnostics`.
+        return Some(Some(screen));
+    }
+    let quiet = std::env::args().any(|a| a == AUTOSTART_ARG || a == "--after-update");
+    (!quiet).then_some(None)
+}
+
 fn sync_autostart(app: &AppHandle, config: &Config) {
     if cfg!(debug_assertions) {
         return;
     }
     use tauri_plugin_autostart::ManagerExt;
     let launcher = app.autolaunch();
+    // enable() rewrites the login item, so one made by an older version gets the
+    // current path and arguments.
     let result = match launcher.is_enabled() {
-        Ok(on) if on == config.launch_at_login => Ok(()),
-        Ok(_) if config.launch_at_login => launcher.enable(),
-        Ok(_) => launcher.disable(),
+        _ if config.launch_at_login => launcher.enable(),
+        Ok(true) => launcher.disable(),
+        Ok(false) => Ok(()),
         Err(e) => Err(e),
     };
     if let Err(e) = result {

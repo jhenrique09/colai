@@ -26,7 +26,8 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            None,
+            // Tells a start at login (stay in the menu bar) from one by the user.
+            Some(vec![shell::AUTOSTART_ARG]),
         ))
         .setup(|app| shell::setup(app))
         .invoke_handler(tauri::generate_handler![
@@ -54,14 +55,14 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("failed to start Colaí");
 
-    app.run(|_app, event| {
+    app.run(|app, event| match event {
         // Closing the settings window must not quit a menu bar app; only "Quit" does
         // (it exits with an explicit code).
-        if let RunEvent::ExitRequested {
+        RunEvent::ExitRequested {
             code: None, api, ..
-        } = event
-        {
-            api.prevent_exit();
-        }
+        } => api.prevent_exit(),
+        // Opened again from Finder, Spotlight or the Dock while running.
+        RunEvent::Reopen { .. } => shell::open_settings(app, None),
+        _ => {}
     });
 }
