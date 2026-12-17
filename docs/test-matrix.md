@@ -31,6 +31,8 @@ Use made-up text only. A good input is
 | C3 | `todas.md` → WhatsApp Web (Chrome, then Safari) | Same as C2; the rule switches when changing tabs | |
 | C4 | `todas.md` → Teams in Chrome | Same as C1 | |
 | C5 | `todas.md` → Outlook (enable the rule first) | Formatted message body | |
+| C5b | `todas.md` → Telegram (desktop app and web) | Formatting appears once sent; nothing shows raw `**` | |
+| C5c | `todas.md` → Apple Mail, Spark or another installed e-mail app | Formatted message body | |
 | C6 | A plain sentence → Teams | Pasted as is (Diagnostics: not markdown) | |
 | C7 | Formatted text copied from a web page → Teams | Pasted as is (already has formatting) | |
 | C8 | A password from a password manager → Teams | Pasted as is (sensitive) | |
@@ -71,9 +73,20 @@ Use made-up text only. A good input is
 | G6 | Break `config.toml` (a typo) | Notification; the previous config keeps working; fixing the file applies it | |
 | G7 | "Open at login" on, log out and in | Colaí starts (release build only) | |
 
+## Updates
+
+| # | Step | Expected | Result |
+| --- | --- | --- | --- |
+| U1 | With an older version installed in Applications, menu → Check for Updates | "Update to X…" appears; a notification once | |
+| U2 | Update to X | Progress in Settings → General; the app restarts as X; "Updated to X" notification | |
+| U3 | After U2, paste in Teams | Still works: Accessibility was kept | |
+| U4 | The old version | In the Trash | |
+| U5 | Run from the mounted disk image, then check for updates | "Update" opens the release page instead | |
+| U6 | Turn off automatic checks; restart | No request to api.github.com (Little Snitch) | |
+
 ## Privacy
 
 | # | Step | Expected | Result |
 | --- | --- | --- | --- |
 | P1 | After the tests, search the logs for a word of `todas.md` and a chat's title: `grep -ri '<word>' ~/Library/Logs/Colai` | No match | |
-| P2 | Little Snitch or `nettop -p colai` during the tests | No network connections | |
+| P2 | Little Snitch or `nettop -p colai` during the tests | Only api.github.com (and github.com downloads during an update) | |

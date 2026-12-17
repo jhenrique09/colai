@@ -7,7 +7,12 @@ press ⌘V in a monitored app, renders a converted copy, and puts the original b
 It holds the Accessibility permission, which lets it read window titles and post
 key presses. Its job is to do exactly that, and nothing more:
 
-- No network access at all: no telemetry, no update checks.
+- One kind of network request only: the update check, an anonymous call to the
+  GitHub releases API of this repository (it can be turned off). No telemetry.
+- Updates are installed only when the user asks. The archive must match the
+  release's `SHA256SUMS`, contain an app with Colaí's bundle id and the release's
+  version, and satisfy the running app's code-signing requirement (the project's
+  certificate); the old app goes to the Trash.
 - Clipboard contents and window titles are never written to disk, logged, or shown
   in the diagnostics. Logs keep app names, rule names, outcomes, sizes and timings.
 - ⌘V is intercepted only while a monitored app is in front, with a system hotkey;
@@ -58,6 +63,8 @@ Leave out anything personal: reproduce with made-up text.
   copied or your original, or that loses your clipboard.
 - The settings window reaching beyond its commands, or the release pipeline
   shipping something other than this repository's code.
+- The updater installing anything that is not a release of this repository, or
+  sending anything beyond the anonymous request.
 
 ## Out of scope
 

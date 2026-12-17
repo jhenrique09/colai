@@ -18,9 +18,14 @@
 - **It converted text I wanted as is.** Press ⌥⌘Z to undo it, or use ⌥⇧⌘V to paste
   without converting. Lower the sensitivity in Settings → General if it happens
   often.
-- **After an update the permission stopped working.** Releases are not notarized
-  yet, so macOS may treat an update as a new app: remove Colaí from System
-  Settings → Privacy & Security → Accessibility and allow it again.
+- **After an update the permission stopped working.** Updates keep it, as long as
+  both versions are signed with the project's certificate (0.1.x builds were not).
+  Remove Colaí from System Settings → Privacy & Security → Accessibility and allow
+  it again.
+- **Telegram shows `**` instead of bold.** Telegram applies its markers when the
+  message is sent, not while you type. If your Telegram version keeps them, try
+  turning off the rich text option of the Telegram format (Settings → Formats) and
+  report it.
 
 ## Where to ask
 

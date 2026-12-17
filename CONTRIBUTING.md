@@ -50,7 +50,7 @@ Git hooks: run it yourself before every commit, and do not commit while it fails
 - Clipboard contents or window titles in logs, the diagnostics, error messages or
   test fixtures taken from real use. Colaí's promise is that what people copy
   stays theirs.
-- Network access of any kind.
+- Network access beyond the updater's request to GitHub's releases API.
 - Credentials, signing certificates, real home paths, real names or e-mail
   addresses, screenshots of real conversations.
 

@@ -87,6 +87,20 @@ files.
 | Literal `*`, `_`, `~` neutralized | ✅ with look-alikes (`∗` `ˍ` `∼` `ˋ`), visually identical and unformatted. (U+200B does **not** work: WhatsApp formats anyway) | — |
 | Intraword emphasis removed | ✅ | — |
 
+## Telegram and e-mail apps (not tested yet)
+
+Added after Phase 5 from documentation, not from pasting into the apps. Each row needs a
+pass with [`fidelity-samples/todas.md`](fidelity-samples/todas.md):
+
+| App | Profile | Expected | Result |
+|---|---|---|---|
+| Telegram for macOS (`ru.keepcoder.Telegram`) | telegram | Formatting applied on send (`**`, `__`, `~~`, `` ` ``), or kept from the HTML copy | |
+| Telegram Desktop (Qt) | telegram | Same | |
+| Telegram Web | telegram | Same | |
+| Apple Mail | email | HTML: headings, lists, table, code | |
+| Spark, eM Client, Thunderbird, Airmail, Mimestream, Canary Mail | email | Same | |
+| Gmail, Outlook on the web | email / outlook | Same | |
+
 ## Conclusions for the presets
 
 Partial (Teams desktop and WhatsApp desktop, 17 December 2026):

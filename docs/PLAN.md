@@ -17,7 +17,7 @@
 | Rules | By process (bundle id) **and** by window title (Teams/WhatsApp in the browser), already in v1. |
 | Languages | pt-BR and en from the first commit (Fluent, a single catalog shared between Rust and Svelte). |
 | Distribution | Open source (MIT) on GitHub. Releases are built by GitHub Actions on a GitHub-hosted Mac (universal `.app` + `.dmg`), signed ad hoc for now; the workflow signs with a Developer ID and notarizes as soon as the secrets exist. |
-| Network | None. No telemetry, no automatic updates in v1. Clipboard content never leaves the machine and never goes to the log. |
+| Network | Only the update check: an anonymous request to this repository's GitHub releases (at start and every 6 h, can be turned off). No telemetry. Clipboard content never leaves the machine and never goes to the log. |
 | Name | **Colaí**, always with the accent when shown to the user (so it is not read as "AI"). Technical identifiers without the accent: `colai`. |
 
 ### Identity
@@ -223,6 +223,11 @@ The icon changes with the state. Runs as `ActivationPolicy::Accessory` (no Dock 
 - `.dmg`/`.app`, built in CI
 - Manual test checklist ([`test-matrix.md`](test-matrix.md)) and CI (GitHub Actions)
 - Open-source repository: README, contributing guide, code of conduct, security policy, issue and pull request templates
+
+**After Phase 5 — Telegram, e-mail apps and updates.** ✅ *Config schema 2 (a migration adds the new presets to existing configs, keeping the user's own rules and profiles).*
+- `format = "telegram"`: Telegram's own markers (`**bold**`, `__italic__`, `~~strike~~`, `` `code` ``, `•` bullets), which Telegram applies when the message is sent, plus an HTML copy for builds that keep pasted formatting (`rich_text`). Literal doubled markers become look-alikes.
+- Presets for Telegram (desktop and web), Apple Mail, Spark, eM Client, Thunderbird, Airmail, Mimestream, Canary Mail, Gmail and Outlook on the web (profile `email`: HTML). Bundle ids from public catalogs; app names as a fallback.
+- Updater modelled on cs2metal's: GitHub releases API, `Colai-<version>.zip` + `SHA256SUMS`, bundle id/version/signature checks, old app to the Trash, restart. Releases are signed with the project's self-signed certificate (a GitHub secret), so the Accessibility permission survives updates.
 
 **Future (outside v1):** Windows backend (see Appendix A), actions inside the notification ("undo"), extra profiles (Slack mrkdwn, Telegram, Discord passthrough), Linux X11, public signing + auto-update.
 

@@ -30,7 +30,8 @@ renderer or a preset.
 - **Never log, store, show or send clipboard contents or window titles.** Logs and
   the diagnostics keep app names, rule names, outcomes, sizes and timings. Window
   titles carry people's names and e-mail addresses.
-- No network access, no telemetry.
+- No telemetry. The only network access is the updater's anonymous request to the
+  GitHub releases API (`app/src-tauri/src/updater.rs`); nothing else goes online.
 - ⌘V is intercepted only while a monitored app is in front, with a hotkey; never
   install a keyboard event tap.
 - The engine is single-threaded and `!Send`: it lives on the main thread. Tauri
