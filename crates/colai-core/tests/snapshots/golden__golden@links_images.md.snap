@@ -1,0 +1,91 @@
+---
+source: crates/colai-core/tests/golden.rs
+expression: snap
+input_file: crates/colai-core/tests/fixtures/links_images.md
+---
+===== html (default) · html =====
+<h1>Links e imagens</h1>
+<ul>
+<li>Link normal: <a href="https://google.com">Google</a>
+</li>
+<li>Autolink: <a href="https://rust-lang.org">https://rust-lang.org</a>
+</li>
+<li>E-mail: <a href="mailto:contato@example.com">contato@example.com</a>
+</li>
+<li>Texto igual à URL: <a href="https://x.com">https://x.com</a>
+</li>
+<li>Perigoso: clique</li>
+<li>Imagem: <a href="https://example.com/logo.png">logo da empresa</a>
+</li>
+<li>Imagem sem alt: <a href="https://example.com/a.png">imagem</a>
+</li>
+</ul>
+===== html (default) · plain alternative =====
+Links e imagens
+
+- Link normal: Google (https://google.com)
+- Autolink: https://rust-lang.org
+- E-mail: contato@example.com
+- Texto igual à URL: https://x.com
+- Perigoso: clique
+- Imagem: [imagem: logo da empresa] https://example.com/logo.png
+- Imagem sem alt: [imagem] https://example.com/a.png
+===== html (bold headings, monospace tables, flatten, inline-styled code) · html =====
+<p>
+<strong>Links e imagens</strong>
+</p>
+<ul>
+<li>Link normal: <a href="https://google.com">Google</a>
+</li>
+<li>Autolink: <a href="https://rust-lang.org">https://rust-lang.org</a>
+</li>
+<li>E-mail: <a href="mailto:contato@example.com">contato@example.com</a>
+</li>
+<li>Texto igual à URL: <a href="https://x.com">https://x.com</a>
+</li>
+<li>Perigoso: clique</li>
+<li>Imagem: <a href="https://example.com/logo.png">logo da empresa</a>
+</li>
+<li>Imagem sem alt: <a href="https://example.com/a.png">imagem</a>
+</li>
+</ul>
+===== html (bold headings, monospace tables, flatten, inline-styled code) · plain alternative =====
+Links e imagens
+
+- Link normal: Google (https://google.com)
+- Autolink: https://rust-lang.org
+- E-mail: contato@example.com
+- Texto igual à URL: https://x.com
+- Perigoso: clique
+- Imagem: [imagem: logo da empresa] https://example.com/logo.png
+- Imagem sem alt: [imagem] https://example.com/a.png
+===== whatsapp (default) =====
+*Links e imagens*
+
+- Link normal: Google (https://google.com)
+- Autolink: https://rust-lang.org
+- E-mail: contato@example.com
+- Texto igual à URL: https://x.com
+- Perigoso: clique
+- Imagem: [imagem: logo da empresa] https://example.com/logo.png
+- Imagem sem alt: [imagem] https://example.com/a.png
+===== whatsapp (uppercase headings, key-value tables) =====
+*LINKS E IMAGENS*
+
+- Link normal: Google (https://google.com)
+- Autolink: https://rust-lang.org
+- E-mail: contato@example.com
+- Texto igual à URL: https://x.com
+- Perigoso: clique
+- Imagem: [imagem: logo da empresa] https://example.com/logo.png
+- Imagem sem alt: [imagem] https://example.com/a.png
+===== plain =====
+Links e imagens
+
+- Link normal: Google (https://google.com)
+- Autolink: https://rust-lang.org
+- E-mail: contato@example.com
+- Texto igual à URL: https://x.com
+- Perigoso: clique
+- Imagem: [imagem: logo da empresa] https://example.com/logo.png
+- Imagem sem alt: [imagem] https://example.com/a.png

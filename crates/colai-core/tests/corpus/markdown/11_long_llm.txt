@@ -1,0 +1,21 @@
+Claro! Aqui vai uma explicação detalhada sobre como funciona o processo de deploy da aplicação e o que cada etapa faz, para que você possa repassar ao time.
+
+### 1. Build
+
+Primeiro o CI executa o build da aplicação em modo de produção. Nessa etapa o código é compilado, os assets são otimizados e é gerada uma imagem Docker com a versão final. Se qualquer teste falhar, o pipeline para aqui e ninguém é notificado além do autor do commit.
+
+### 2. Publicação
+
+A imagem é publicada no registry interno com duas tags: o hash do commit e `latest`. Isso permite fazer rollback rápido apontando para uma tag anterior.
+
+### 3. Deploy
+
+O deploy em si é feito com **rolling update**: as instâncias são trocadas uma a uma, e o balanceador só manda tráfego para as novas depois que o health check passa. Durante esse processo:
+
+- as conexões antigas são drenadas;
+- os logs ficam disponíveis no painel;
+- um alerta é disparado se a taxa de erro passar de 2%.
+
+### 4. Pós-deploy
+
+Depois do deploy, rode o smoke test manual descrito na wiki e confirme no canal do time. Se algo der errado, use o comando de rollback que está no README do repositório, e abra um incidente se o problema afetou clientes.

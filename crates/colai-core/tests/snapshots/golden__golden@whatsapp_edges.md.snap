@@ -1,0 +1,98 @@
+---
+source: crates/colai-core/tests/golden.rs
+expression: snap
+input_file: crates/colai-core/tests/fixtures/whatsapp_edges.md
+---
+===== html (default) · html =====
+<p>Ênfase no meio da pa<strong>lav</strong>ra e no fim<strong>zinho</strong>.</p>
+<p>Literais escapados: *não é negrito*, _nem itálico_, 5 * 3 = 15, arquivo_final_v2.txt.</p>
+<p>Pontuação: (<strong>ok</strong>), &quot;<em>sim</em>&quot;, <s>não</s>!</p>
+<p>Quebra<br>de linha simples e<br>quebra forçada.</p>
+<p>
+<strong>negrito<br>em duas linhas</strong>
+</p>
+<p>Código com crase: <code>a`b</code> e normal <code>x</code>.</p>
+===== html (default) · plain alternative =====
+Ênfase no meio da palavra e no fimzinho.
+
+Literais escapados: *não é negrito*, _nem itálico_, 5 * 3 = 15, arquivo_final_v2.txt.
+
+Pontuação: (ok), "sim", não!
+
+Quebra
+de linha simples e
+quebra forçada.
+
+negrito
+em duas linhas
+
+Código com crase: a`b e normal x.
+===== html (bold headings, monospace tables, flatten, inline-styled code) · html =====
+<p>Ênfase no meio da pa<strong>lav</strong>ra e no fim<strong>zinho</strong>.</p>
+<p>Literais escapados: *não é negrito*, _nem itálico_, 5 * 3 = 15, arquivo_final_v2.txt.</p>
+<p>Pontuação: (<strong>ok</strong>), &quot;<em>sim</em>&quot;, <s>não</s>!</p>
+<p>Quebra<br>de linha simples e<br>quebra forçada.</p>
+<p>
+<strong>negrito<br>em duas linhas</strong>
+</p>
+<p>Código com crase: <code style="font-family:Menlo,Consolas,'Courier New',monospace;background:#f4f4f4;padding:0 3px;border-radius:3px">a`b</code> e normal <code style="font-family:Menlo,Consolas,'Courier New',monospace;background:#f4f4f4;padding:0 3px;border-radius:3px">x</code>.</p>
+===== html (bold headings, monospace tables, flatten, inline-styled code) · plain alternative =====
+Ênfase no meio da palavra e no fimzinho.
+
+Literais escapados: *não é negrito*, _nem itálico_, 5 * 3 = 15, arquivo_final_v2.txt.
+
+Pontuação: (ok), "sim", não!
+
+Quebra
+de linha simples e
+quebra forçada.
+
+negrito
+em duas linhas
+
+Código com crase: a`b e normal x.
+===== whatsapp (default) =====
+Ênfase no meio da palavra e no fimzinho.
+
+Literais escapados: ∗não é negrito∗, ˍnem itálicoˍ, 5 * 3 = 15, arquivo_final_v2.txt.
+
+Pontuação: (*ok*), "_sim_", ~não~!
+
+Quebra
+de linha simples e
+quebra forçada.
+
+*negrito*
+*em duas linhas*
+
+Código com crase: a`b e normal `x`.
+===== whatsapp (uppercase headings, key-value tables) =====
+Ênfase no meio da palavra e no fimzinho.
+
+Literais escapados: ∗não é negrito∗, ˍnem itálicoˍ, 5 * 3 = 15, arquivo_final_v2.txt.
+
+Pontuação: (*ok*), "_sim_", ~não~!
+
+Quebra
+de linha simples e
+quebra forçada.
+
+*negrito*
+*em duas linhas*
+
+Código com crase: a`b e normal `x`.
+===== plain =====
+Ênfase no meio da palavra e no fimzinho.
+
+Literais escapados: *não é negrito*, _nem itálico_, 5 * 3 = 15, arquivo_final_v2.txt.
+
+Pontuação: (ok), "sim", não!
+
+Quebra
+de linha simples e
+quebra forçada.
+
+negrito
+em duas linhas
+
+Código com crase: a`b e normal x.

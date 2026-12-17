@@ -1,0 +1,135 @@
+---
+source: crates/colai-core/tests/golden.rs
+expression: snap
+input_file: crates/colai-core/tests/fixtures/nested.md
+---
+===== html (default) · html =====
+<ul>
+<li>Nível 1<ul>
+<li>Nível 2<ul>
+<li>Nível 3</li>
+</ul>
+</li>
+<li>Outro nível 2</li>
+</ul>
+</li>
+<li>Item com dois parágrafos<br>Segundo parágrafo do item.<pre>
+<code>código no item</code>
+</pre>
+</li>
+</ul>
+<ol start="5">
+<li>começa no cinco</li>
+<li>seis</li>
+</ol>
+<p>Lista solta com tarefas:</p>
+<ul>
+<li>item comum</li>
+<li>☑ feito</li>
+<li>☐ pendente</li>
+</ul>
+===== html (default) · plain alternative =====
+- Nível 1
+  - Nível 2
+    - Nível 3
+  - Outro nível 2
+- Item com dois parágrafos
+  Segundo parágrafo do item.
+  código no item
+
+5. começa no cinco
+6. seis
+
+Lista solta com tarefas:
+
+- item comum
+☑ feito
+☐ pendente
+===== html (bold headings, monospace tables, flatten, inline-styled code) · html =====
+<ul>
+<li>Nível 1<br>&nbsp;&nbsp;&nbsp;&nbsp;◦ Nível 2<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▪ Nível 3<br>&nbsp;&nbsp;&nbsp;&nbsp;◦ Outro nível 2</li>
+<li>Item com dois parágrafos<br>Segundo parágrafo do item.<div style="font-family:Menlo,Consolas,'Courier New',monospace;background:#f4f4f4;padding:6px 8px;border-radius:4px">código no item</div>
+</li>
+</ul>
+<ol start="5">
+<li>começa no cinco</li>
+<li>seis</li>
+</ol>
+<p>Lista solta com tarefas:</p>
+<ul>
+<li>item comum</li>
+<li>☑ feito</li>
+<li>☐ pendente</li>
+</ul>
+===== html (bold headings, monospace tables, flatten, inline-styled code) · plain alternative =====
+- Nível 1
+  - Nível 2
+    - Nível 3
+  - Outro nível 2
+- Item com dois parágrafos
+  Segundo parágrafo do item.
+  código no item
+
+5. começa no cinco
+6. seis
+
+Lista solta com tarefas:
+
+- item comum
+☑ feito
+☐ pendente
+===== whatsapp (default) =====
+- Nível 1
+  - Nível 2
+    - Nível 3
+  - Outro nível 2
+- Item com dois parágrafos
+  Segundo parágrafo do item.
+  ```
+  código no item
+  ```
+
+5. começa no cinco
+6. seis
+
+Lista solta com tarefas:
+
+- item comum
+☑ feito
+☐ pendente
+===== whatsapp (uppercase headings, key-value tables) =====
+- Nível 1
+  - Nível 2
+    - Nível 3
+  - Outro nível 2
+- Item com dois parágrafos
+  Segundo parágrafo do item.
+  ```
+  código no item
+  ```
+
+5. começa no cinco
+6. seis
+
+Lista solta com tarefas:
+
+- item comum
+☑ feito
+☐ pendente
+===== plain =====
+- Nível 1
+  - Nível 2
+    - Nível 3
+  - Outro nível 2
+- Item com dois parágrafos
+  Segundo parágrafo do item.
+  código no item
+
+5. começa no cinco
+6. seis
+
+Lista solta com tarefas:
+
+- item comum
+☑ feito
+☐ pendente

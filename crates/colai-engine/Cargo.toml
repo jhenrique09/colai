@@ -1,0 +1,22 @@
+[package]
+name = "colai-engine"
+description = "Colaí engine: rules, paste pipeline, clipboard restore, undo, pause, config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+# Exposes `fake::FakePlatform` for other crates' tests.
+fake = []
+
+[dependencies]
+colai-core = { path = "../colai-core" }
+colai-platform = { path = "../colai-platform" }
+serde = { workspace = true }
+toml = "1"
+regex = { version = "1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"

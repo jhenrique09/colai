@@ -1,0 +1,3 @@
+- [x] Enviar proposta
+- [ ] Agendar call
+- [ ] Revisar contrato

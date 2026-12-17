@@ -1,0 +1,1 @@
+Veja a [documentação](https://example.com/docs?a=1&b=2).

@@ -1,0 +1,5 @@
+// busca usuários
+const users = await fetch("/api/users").then(r => r.json());
+users.forEach(u => {
+  console.log(u.name);
+});

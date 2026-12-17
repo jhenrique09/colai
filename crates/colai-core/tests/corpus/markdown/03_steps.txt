@@ -1,0 +1,5 @@
+Para configurar:
+
+1. Abra o **Terminal**
+2. Rode `brew install node`
+3. Confira com `node -v`

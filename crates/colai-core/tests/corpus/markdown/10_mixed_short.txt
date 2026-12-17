@@ -1,0 +1,1 @@
+Pode rodar `npm test` e me mandar o **log completo**?

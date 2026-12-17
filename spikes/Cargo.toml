@@ -1,0 +1,16 @@
+[package]
+name = "colai-spikes"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Fase 0 do Colaí: binários descartáveis para validar a abordagem no macOS."
+
+# Workspace próprio: os spikes não entram no workspace principal.
+[workspace]
+
+[dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+block2 = "0.6"
+libc = "0.2"

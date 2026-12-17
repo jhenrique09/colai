@@ -1,0 +1,257 @@
+---
+source: crates/colai-core/tests/golden.rs
+expression: snap
+input_file: crates/colai-core/tests/fixtures/chatgpt_answer.md
+---
+===== html (default) · html =====
+<h2>Resumo da reunião</h2>
+<p>Aqui está o resumo do que foi decidido <strong>hoje</strong>:</p>
+<ol>
+<li>
+<strong>Prazo:</strong> entrega em <em>15 de março</em>.</li>
+<li>
+<strong>Responsáveis:</strong>
+<ul>
+<li>Ana: backend</li>
+<li>Bruno: frontend</li>
+</ul>
+</li>
+<li>Revisar o documento <a href="https://example.com/req?id=1&amp;v=2">de requisitos</a>.</li>
+</ol>
+<h3>Próximos passos</h3>
+<ul>
+<li>☑ Criar o repositório</li>
+<li>☐ Configurar o CI</li>
+<li>☐ Marcar a demo</li>
+</ul>
+<blockquote>
+<p>
+<strong>Obs.:</strong> o cliente pediu <s>sexta</s> segunda.</p>
+</blockquote>
+<table style="border-collapse:collapse">
+<thead>
+<tr>
+<th style="border:1px solid #d0d0d0;padding:4px 8px;text-align:left">Tarefa</th>
+<th style="border:1px solid #d0d0d0;padding:4px 8px;text-align:center">Dono</th>
+<th style="border:1px solid #d0d0d0;padding:4px 8px;text-align:right">Horas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border:1px solid #d0d0d0;padding:4px 8px;text-align:left">API</td>
+<td style="border:1px solid #d0d0d0;padding:4px 8px;text-align:center">Ana</td>
+<td style="border:1px solid #d0d0d0;padding:4px 8px;text-align:right">12</td>
+</tr>
+<tr>
+<td style="border:1px solid #d0d0d0;padding:4px 8px;text-align:left">Telas</td>
+<td style="border:1px solid #d0d0d0;padding:4px 8px;text-align:center">Bruno</td>
+<td style="border:1px solid #d0d0d0;padding:4px 8px;text-align:right">8</td>
+</tr>
+</tbody>
+</table>
+<p>Para rodar localmente:</p>
+<pre>
+<code>npm install
+npm run dev</code>
+</pre>
+<hr>
+<p>Qualquer dúvida, é só chamar no <code>#projeto-x</code>.</p>
+===== html (default) · plain alternative =====
+Resumo da reunião
+
+Aqui está o resumo do que foi decidido hoje:
+
+1. Prazo: entrega em 15 de março.
+2. Responsáveis:
+   - Ana: backend
+   - Bruno: frontend
+3. Revisar o documento de requisitos (https://example.com/req?id=1&v=2).
+
+Próximos passos
+
+☑ Criar o repositório
+☐ Configurar o CI
+☐ Marcar a demo
+
+> Obs.: o cliente pediu sexta segunda.
+
+Tarefa | Dono  | Horas
+-------+-------+------
+API    |  Ana  |    12
+Telas  | Bruno |     8
+
+Para rodar localmente:
+
+npm install
+npm run dev
+
+———
+
+Qualquer dúvida, é só chamar no #projeto-x.
+===== html (bold headings, monospace tables, flatten, inline-styled code) · html =====
+<p>
+<strong>Resumo da reunião</strong>
+</p>
+<p>Aqui está o resumo do que foi decidido <strong>hoje</strong>:</p>
+<ol>
+<li>
+<strong>Prazo:</strong> entrega em <em>15 de março</em>.</li>
+<li>
+<strong>Responsáveis:</strong>
+<br>&nbsp;&nbsp;&nbsp;&nbsp;◦ Ana: backend<br>&nbsp;&nbsp;&nbsp;&nbsp;◦ Bruno: frontend</li>
+<li>Revisar o documento <a href="https://example.com/req?id=1&amp;v=2">de requisitos</a>.</li>
+</ol>
+<p>
+<strong>Próximos passos</strong>
+</p>
+<ul>
+<li>☑ Criar o repositório</li>
+<li>☐ Configurar o CI</li>
+<li>☐ Marcar a demo</li>
+</ul>
+<blockquote>
+<p>
+<strong>Obs.:</strong> o cliente pediu <s>sexta</s> segunda.</p>
+</blockquote>
+<div style="font-family:Menlo,Consolas,'Courier New',monospace;background:#f4f4f4;padding:6px 8px;border-radius:4px">Tarefa | Dono &nbsp;| Horas<br>-------+-------+------<br>API &nbsp;&nbsp;&nbsp;| &nbsp;Ana &nbsp;| &nbsp;&nbsp;&nbsp;12<br>Telas &nbsp;| Bruno | &nbsp;&nbsp;&nbsp;&nbsp;8</div>
+<p>Para rodar localmente:</p>
+<div style="font-family:Menlo,Consolas,'Courier New',monospace;background:#f4f4f4;padding:6px 8px;border-radius:4px">npm install<br>npm run dev</div>
+<hr>
+<p>Qualquer dúvida, é só chamar no <code style="font-family:Menlo,Consolas,'Courier New',monospace;background:#f4f4f4;padding:0 3px;border-radius:3px">#projeto-x</code>.</p>
+===== html (bold headings, monospace tables, flatten, inline-styled code) · plain alternative =====
+Resumo da reunião
+
+Aqui está o resumo do que foi decidido hoje:
+
+1. Prazo: entrega em 15 de março.
+2. Responsáveis:
+   - Ana: backend
+   - Bruno: frontend
+3. Revisar o documento de requisitos (https://example.com/req?id=1&v=2).
+
+Próximos passos
+
+☑ Criar o repositório
+☐ Configurar o CI
+☐ Marcar a demo
+
+> Obs.: o cliente pediu sexta segunda.
+
+Tarefa | Dono  | Horas
+-------+-------+------
+API    |  Ana  |    12
+Telas  | Bruno |     8
+
+Para rodar localmente:
+
+npm install
+npm run dev
+
+———
+
+Qualquer dúvida, é só chamar no #projeto-x.
+===== whatsapp (default) =====
+*Resumo da reunião*
+
+Aqui está o resumo do que foi decidido *hoje*:
+
+1. *Prazo:* entrega em _15 de março_.
+2. *Responsáveis:*
+   - Ana: backend
+   - Bruno: frontend
+3. Revisar o documento de requisitos (https://example.com/req?id=1&v=2).
+
+*Próximos passos*
+
+☑ Criar o repositório
+☐ Configurar o CI
+☐ Marcar a demo
+
+> *Obs.:* o cliente pediu ~sexta~ segunda.
+
+```
+Tarefa | Dono  | Horas
+-------+-------+------
+API    |  Ana  |    12
+Telas  | Bruno |     8
+```
+
+Para rodar localmente:
+
+```
+npm install
+npm run dev
+```
+
+———
+
+Qualquer dúvida, é só chamar no `#projeto-x`.
+===== whatsapp (uppercase headings, key-value tables) =====
+*RESUMO DA REUNIÃO*
+
+Aqui está o resumo do que foi decidido *hoje*:
+
+1. *Prazo:* entrega em _15 de março_.
+2. *Responsáveis:*
+   - Ana: backend
+   - Bruno: frontend
+3. Revisar o documento de requisitos (https://example.com/req?id=1&v=2).
+
+*PRÓXIMOS PASSOS*
+
+☑ Criar o repositório
+☐ Configurar o CI
+☐ Marcar a demo
+
+> *Obs.:* o cliente pediu ~sexta~ segunda.
+
+*Tarefa*: API
+*Dono*: Ana
+*Horas*: 12
+
+*Tarefa*: Telas
+*Dono*: Bruno
+*Horas*: 8
+
+Para rodar localmente:
+
+```
+npm install
+npm run dev
+```
+
+———
+
+Qualquer dúvida, é só chamar no `#projeto-x`.
+===== plain =====
+Resumo da reunião
+
+Aqui está o resumo do que foi decidido hoje:
+
+1. Prazo: entrega em 15 de março.
+2. Responsáveis:
+   - Ana: backend
+   - Bruno: frontend
+3. Revisar o documento de requisitos (https://example.com/req?id=1&v=2).
+
+Próximos passos
+
+☑ Criar o repositório
+☐ Configurar o CI
+☐ Marcar a demo
+
+> Obs.: o cliente pediu sexta segunda.
+
+Tarefa | Dono  | Horas
+-------+-------+------
+API    |  Ana  |    12
+Telas  | Bruno |     8
+
+Para rodar localmente:
+
+npm install
+npm run dev
+
+———
+
+Qualquer dúvida, é só chamar no #projeto-x.

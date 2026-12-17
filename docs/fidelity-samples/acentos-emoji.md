@@ -1,0 +1,1 @@
+Ação, coração, pão de açúcar, 李小龍 e emoji 🎉👍🏽.

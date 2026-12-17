@@ -1,0 +1,6 @@
+# carrega os dados
+import pandas as pd
+df = pd.read_csv("vendas.csv")
+# soma por mês
+total = df.groupby("mes").sum()
+print(total)

@@ -1,0 +1,109 @@
+# Colaí configuration.
+#
+# The settings window edits this file; you can also edit it by hand; changes are picked
+# up live. If a change is invalid, Colaí keeps the previous configuration and shows the
+# error. Clipboard contents and window titles are never written anywhere.
+schema = 1
+
+# auto | pt-BR | en
+language = "auto"
+
+# How sure Colaí must be that the clipboard is markdown before converting:
+# low (converts less) | medium | high (converts more).
+sensitivity = "medium"
+
+# Notification after a conversion: every | first-per-app | never
+notify = "every"
+
+launch_at_login = true
+
+[shortcuts]
+# An empty string disables the shortcut.
+paste_raw = "CmdOrCtrl+Alt+Shift+V"   # paste the original, without converting
+undo_last = "CmdOrCtrl+Alt+Z"         # undo the last conversion in the app and paste the original
+toggle_pause = "CmdOrCtrl+Alt+P"      # pause / resume Colaí
+
+# Rules are checked in order; the first enabled rule that matches the app in front wins.
+#
+#   match.mac_bundle      bundle id, or a list of them
+#   match.process         app name as shown in the Dock (alternative to mac_bundle)
+#   match.title_contains  only when the focused window title contains this (case-insensitive)
+#   match.title_regex     same, as a regular expression
+#   always_convert        skip markdown detection and always convert
+#
+# To find an app's bundle id: osascript -e 'id of app "App Name"'
+
+[[rules]]
+name = "Teams"
+match = { mac_bundle = "com.microsoft.teams2" }
+profile = "teams"
+
+[[rules]]
+name = "WhatsApp"
+match = { mac_bundle = "net.whatsapp.WhatsApp" }
+profile = "whatsapp"
+
+[[rules]]
+name = "WhatsApp Web"
+profile = "whatsapp"
+[rules.match]
+mac_bundle = [
+    "com.google.Chrome",
+    "com.apple.Safari",
+    "com.microsoft.edgemac",
+    "company.thebrowser.Browser",
+    "com.brave.Browser",
+    "org.mozilla.firefox",
+]
+title_contains = "WhatsApp"
+
+[[rules]]
+name = "Teams Web"
+profile = "teams"
+[rules.match]
+mac_bundle = [
+    "com.google.Chrome",
+    "com.apple.Safari",
+    "com.microsoft.edgemac",
+    "company.thebrowser.Browser",
+    "com.brave.Browser",
+    "org.mozilla.firefox",
+]
+title_contains = "Microsoft Teams"
+
+[[rules]]
+name = "Outlook"
+enabled = false   # not validated yet, see docs/fidelity-matrix.md
+match = { mac_bundle = "com.microsoft.Outlook" }
+profile = "outlook"
+
+[[rules]]
+name = "Slack"
+enabled = false   # not validated yet
+match = { mac_bundle = "com.tinyspeck.slackmacgap" }
+profile = "slack"
+
+# Profiles: how to convert.
+#
+#   format = "html"      options: headings = native|bold, tables = html|monospace,
+#                                 nested_lists = native|flatten, code = pre|inline_styled
+#   format = "whatsapp"  options: uppercase_headings = true|false,
+#                                 tables = monospace|key_value, literal_markers = lookalike|keep
+#   format = "plain"     strips markdown, keeps the structure
+#   format = "passthrough"
+#   restore_clipboard = true   puts the original back on the clipboard after the paste
+
+[profiles.teams]
+format = "html"
+# Teams shows <h1> big but not bold (tested 2026-12-17), so headings become bold text.
+options = { headings = "bold" }
+
+[profiles.whatsapp]
+format = "whatsapp"
+
+[profiles.outlook]
+format = "html"
+
+[profiles.slack]
+format = "html"
+options = { headings = "bold", tables = "monospace" }

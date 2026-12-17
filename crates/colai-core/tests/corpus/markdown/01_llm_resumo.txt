@@ -1,0 +1,7 @@
+## Resumo
+
+O projeto está **no prazo**. Pontos principais:
+
+- Backend concluído
+- Frontend em revisão
+- Testes pendentes

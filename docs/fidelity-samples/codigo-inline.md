@@ -1,0 +1,1 @@
+Rode `npm test` e depois `npm run build`.

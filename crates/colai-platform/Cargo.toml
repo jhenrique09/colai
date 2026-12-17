@@ -1,0 +1,16 @@
+[package]
+name = "colai-platform"
+description = "Colaí platform layer: foreground app/title, scoped paste hotkey, lazy clipboard (macOS)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+colai-core = { path = "../colai-core" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+block2 = "0.6"

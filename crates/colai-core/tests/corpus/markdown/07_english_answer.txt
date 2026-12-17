@@ -1,0 +1,7 @@
+### Key takeaways
+
+1. **Latency** dropped by 30%.
+2. **Error rate** is stable.
+3. We still need to *verify* the cache behaviour.
+
+> Note: numbers are from the staging environment.

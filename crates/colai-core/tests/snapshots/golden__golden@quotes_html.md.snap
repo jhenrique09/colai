@@ -1,0 +1,89 @@
+---
+source: crates/colai-core/tests/golden.rs
+expression: snap
+input_file: crates/colai-core/tests/fixtures/quotes_html.md
+---
+===== html (default) · html =====
+<blockquote>
+<p>Citação de um parágrafo.</p>
+<blockquote>
+<p>Citação aninhada com <strong>negrito</strong>.</p>
+</blockquote>
+</blockquote>
+<p>&lt;div class=&quot;x&quot;&gt;HTML cru vira texto&lt;/div&gt;</p>
+<p>Texto com &lt;b&gt;tag inline&lt;/b&gt; &amp; &quot;aspas&quot; e &#39;apóstrofos&#39;.</p>
+<h1>Título setext</h1>
+<hr>
+===== html (default) · plain alternative =====
+> Citação de um parágrafo.
+>
+> Citação aninhada com negrito.
+
+<div class="x">HTML cru vira texto</div>
+
+Texto com <b>tag inline</b> & "aspas" e 'apóstrofos'.
+
+Título setext
+
+———
+===== html (bold headings, monospace tables, flatten, inline-styled code) · html =====
+<blockquote>
+<p>Citação de um parágrafo.</p>
+<blockquote>
+<p>Citação aninhada com <strong>negrito</strong>.</p>
+</blockquote>
+</blockquote>
+<p>&lt;div class=&quot;x&quot;&gt;HTML cru vira texto&lt;/div&gt;</p>
+<p>Texto com &lt;b&gt;tag inline&lt;/b&gt; &amp; &quot;aspas&quot; e &#39;apóstrofos&#39;.</p>
+<p>
+<strong>Título setext</strong>
+</p>
+<hr>
+===== html (bold headings, monospace tables, flatten, inline-styled code) · plain alternative =====
+> Citação de um parágrafo.
+>
+> Citação aninhada com negrito.
+
+<div class="x">HTML cru vira texto</div>
+
+Texto com <b>tag inline</b> & "aspas" e 'apóstrofos'.
+
+Título setext
+
+———
+===== whatsapp (default) =====
+> Citação de um parágrafo.
+>
+> Citação aninhada com *negrito*.
+
+<div class="x">HTML cru vira texto</div>
+
+Texto com <b>tag inline</b> & "aspas" e 'apóstrofos'.
+
+*Título setext*
+
+———
+===== whatsapp (uppercase headings, key-value tables) =====
+> Citação de um parágrafo.
+>
+> Citação aninhada com *negrito*.
+
+<div class="x">HTML cru vira texto</div>
+
+Texto com <b>tag inline</b> & "aspas" e 'apóstrofos'.
+
+*TÍTULO SETEXT*
+
+———
+===== plain =====
+> Citação de um parágrafo.
+>
+> Citação aninhada com negrito.
+
+<div class="x">HTML cru vira texto</div>
+
+Texto com <b>tag inline</b> & "aspas" e 'apóstrofos'.
+
+Título setext
+
+———

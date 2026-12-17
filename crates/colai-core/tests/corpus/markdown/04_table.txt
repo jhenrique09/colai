@@ -1,0 +1,4 @@
+| Plano | Preço |
+|---|---|
+| Básico | R$ 10 |
+| Pro | R$ 30 |

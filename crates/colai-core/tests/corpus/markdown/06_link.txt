@@ -1,0 +1,1 @@
+Segue a [documentação oficial](https://docs.example.com/guia) para referência.
