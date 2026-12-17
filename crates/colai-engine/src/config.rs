@@ -4,13 +4,13 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use colai_core::{Format, HtmlOptions, Sensitivity, WhatsappOptions};
+use colai_core::{Format, HtmlOptions, Sensitivity, TelegramOptions, WhatsappOptions};
 use colai_platform::{Accelerator, ForegroundInfo};
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Deserializer, Serialize};
 
 /// Version of the file format. Bump it together with a step in [`MIGRATIONS`].
-pub const CURRENT_SCHEMA: u32 = 1;
+pub const CURRENT_SCHEMA: u32 = 2;
 
 /// Default config written on first run (with comments explaining every option).
 pub const DEFAULT_CONFIG_TOML: &str = include_str!("default_config.toml");
@@ -18,7 +18,69 @@ pub const DEFAULT_CONFIG_TOML: &str = include_str!("default_config.toml");
 /// `migrate_vN(table)` turns a schema-N table into a schema-(N+1) one. Index 0 migrates
 /// from 1 to 2, and so on.
 type Migration = fn(toml::Table) -> Result<toml::Table, String>;
-const MIGRATIONS: &[Migration] = &[];
+const MIGRATIONS: &[Migration] = &[migrate_v1];
+
+/// Presets added in schema 2: Telegram and the e-mail apps. Rules the user doesn't have
+/// yet (by name) are appended from the default config, with the profiles they use.
+const ADDED_IN_V2: &[&str] = &[
+    "Telegram",
+    "Telegram Web",
+    "Apple Mail",
+    "Spark",
+    "eM Client",
+    "Thunderbird",
+    "Airmail",
+    "Mimestream",
+    "Canary Mail",
+    "Gmail (web)",
+    "Outlook (web)",
+];
+
+fn migrate_v1(mut table: toml::Table) -> Result<toml::Table, String> {
+    let defaults: toml::Table = toml::from_str(DEFAULT_CONFIG_TOML).map_err(|e| e.to_string())?;
+    let default_rules = defaults
+        .get("rules")
+        .and_then(|r| r.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let default_profiles = defaults
+        .get("profiles")
+        .and_then(|p| p.as_table())
+        .cloned()
+        .unwrap_or_default();
+    let name_of = |rule: &toml::Value| rule.get("name").and_then(|n| n.as_str()).map(str::to_owned);
+
+    let rules = table
+        .entry("rules")
+        .or_insert_with(|| toml::Value::Array(Vec::new()))
+        .as_array_mut()
+        .ok_or("rules must be a list")?;
+    let existing: Vec<String> = rules.iter().filter_map(name_of).collect();
+    let mut needed_profiles = Vec::new();
+    for rule in default_rules {
+        let Some(name) = name_of(&rule) else { continue };
+        if ADDED_IN_V2.contains(&name.as_str()) && !existing.contains(&name) {
+            if let Some(profile) = rule.get("profile").and_then(|p| p.as_str()) {
+                needed_profiles.push(profile.to_owned());
+            }
+            rules.push(rule);
+        }
+    }
+
+    let profiles = table
+        .entry("profiles")
+        .or_insert_with(|| toml::Value::Table(toml::Table::new()))
+        .as_table_mut()
+        .ok_or("profiles must be a table")?;
+    for name in needed_profiles {
+        if !profiles.contains_key(&name)
+            && let Some(profile) = default_profiles.get(&name)
+        {
+            profiles.insert(name, profile.clone());
+        }
+    }
+    Ok(table)
+}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,6 +96,8 @@ pub struct Config {
     pub launch_at_login: bool,
     #[serde(default)]
     pub shortcuts: Shortcuts,
+    #[serde(default)]
+    pub updates: Updates,
     #[serde(default)]
     pub rules: Vec<Rule>,
     #[serde(default)]
@@ -79,6 +143,25 @@ impl Default for Shortcuts {
             paste_raw: "CmdOrCtrl+Alt+Shift+V".into(),
             undo_last: "CmdOrCtrl+Alt+Z".into(),
             toggle_pause: "CmdOrCtrl+Alt+P".into(),
+        }
+    }
+}
+
+/// Updates of the app, from its GitHub releases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Updates {
+    /// Look for a new release at start and every few hours.
+    pub check_automatically: bool,
+    /// Offer pre-releases (betas) too.
+    pub prereleases: bool,
+}
+
+impl Default for Updates {
+    fn default() -> Self {
+        Updates {
+            check_automatically: true,
+            prereleases: false,
         }
     }
 }
@@ -134,6 +217,7 @@ fn one_or_many<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error>
 pub enum FormatKind {
     Html,
     Whatsapp,
+    Telegram,
     Plain,
     Passthrough,
 }
@@ -159,6 +243,10 @@ impl Profile {
             FormatKind::Whatsapp => opts
                 .try_into::<WhatsappOptions>()
                 .map(Format::Whatsapp)
+                .map_err(|e| e.to_string()),
+            FormatKind::Telegram => opts
+                .try_into::<TelegramOptions>()
+                .map(Format::Telegram)
                 .map_err(|e| e.to_string()),
             FormatKind::Plain | FormatKind::Passthrough if !self.options.is_empty() => {
                 Err(format!("format {:?} takes no options", self.format))
@@ -448,7 +536,18 @@ mod tests {
                 "WhatsApp",
                 "WhatsApp Web",
                 "Teams Web",
+                "Telegram",
+                "Telegram Web",
+                "Apple Mail",
                 "Outlook",
+                "Spark",
+                "eM Client",
+                "Thunderbird",
+                "Airmail",
+                "Mimestream",
+                "Canary Mail",
+                "Gmail (web)",
+                "Outlook (web)",
                 "Slack"
             ]
         );
@@ -486,11 +585,79 @@ mod tests {
             rule_for(&c, &fg("com.google.Chrome", "Google Chrome", None)),
             None
         );
-        // Disabled until validated.
         assert_eq!(
-            rule_for(&c, &fg("com.microsoft.Outlook", "Microsoft Outlook", None)),
+            rule_for(&c, &fg("com.microsoft.Outlook", "Microsoft Outlook", None)).as_deref(),
+            Some("Outlook")
+        );
+        assert_eq!(
+            rule_for(&c, &fg("com.apple.mail", "Mail", None)).as_deref(),
+            Some("Apple Mail")
+        );
+        assert_eq!(
+            rule_for(&c, &fg("ru.keepcoder.Telegram", "Telegram", None)).as_deref(),
+            Some("Telegram")
+        );
+        // Unknown bundle id, known app name.
+        assert_eq!(
+            rule_for(&c, &fg("com.example.spark-next", "Spark Desktop", None)).as_deref(),
+            Some("Spark")
+        );
+        assert_eq!(
+            rule_for(&c, &chrome("Inbox (3) - someone@example.com - Gmail")).as_deref(),
+            Some("Gmail (web)")
+        );
+        assert_eq!(
+            rule_for(&c, &chrome("Telegram Web - Google Chrome")).as_deref(),
+            Some("Telegram Web")
+        );
+        // Not validated yet: off by default.
+        assert_eq!(
+            rule_for(&c, &fg("com.tinyspeck.slackmacgap", "Slack", None)),
             None
         );
+        let Format::Telegram(_) = c.profiles["telegram"].to_format().unwrap() else {
+            panic!()
+        };
+    }
+
+    #[test]
+    fn schema_1_gains_the_new_presets_and_keeps_its_own_rules() {
+        let c = Config::parse(
+            r#"
+            schema = 1
+            [[rules]]
+            name = "Teams"
+            enabled = false
+            match = { mac_bundle = "com.microsoft.teams2" }
+            profile = "teams"
+            [[rules]]
+            name = "Apple Mail"
+            match = { mac_bundle = "com.apple.mail" }
+            profile = "teams"
+            [profiles.teams]
+            format = "html"
+            [profiles.email]
+            format = "plain"
+            "#,
+        )
+        .unwrap();
+        assert_eq!(c.schema, CURRENT_SCHEMA);
+        let names: Vec<_> = c.rules.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(names[..2], ["Teams", "Apple Mail"]);
+        assert!(!c.rules[0].enabled, "the user's choices stay");
+        assert_eq!(
+            c.rules[1].profile, "teams",
+            "an existing rule is not replaced"
+        );
+        assert_eq!(names.iter().filter(|n| **n == "Apple Mail").count(), 1);
+        assert!(names.contains(&"Telegram") && names.contains(&"Gmail (web)"));
+        assert_eq!(c.profiles["telegram"].format, FormatKind::Telegram);
+        assert_eq!(
+            c.profiles["email"].format,
+            FormatKind::Plain,
+            "an existing profile is not replaced"
+        );
+        assert!(c.updates.check_automatically);
     }
 
     #[test]

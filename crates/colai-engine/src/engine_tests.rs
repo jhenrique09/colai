@@ -437,7 +437,11 @@ fn config_file_is_reloaded_and_bad_edits_are_rejected() {
             .iter()
             .any(|e| matches!(e, EngineEvent::ConfigError(_)))
     );
-    assert_eq!(h.engine.config().rules.len(), 6, "kept the previous config");
+    assert_eq!(
+        h.engine.config().rules.len(),
+        Config::default().rules.len(),
+        "kept the previous config"
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

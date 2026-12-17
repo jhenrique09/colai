@@ -3,7 +3,7 @@
 # The settings window edits this file; you can also edit it by hand; changes are picked
 # up live. If a change is invalid, Colaí keeps the previous configuration and shows the
 # error. Clipboard contents and window titles are never written anywhere.
-schema = 1
+schema = 2
 
 # auto | pt-BR | en
 language = "auto"
@@ -16,6 +16,13 @@ sensitivity = "medium"
 notify = "every"
 
 launch_at_login = true
+
+[updates]
+# Look for a new release on GitHub at start and every 6 hours (an anonymous request
+# to api.github.com; nothing about you or this Mac is sent). Updating always asks.
+check_automatically = true
+# Offer pre-releases (betas) too.
+prereleases = false
 
 [shortcuts]
 # An empty string disables the shortcut.
@@ -71,11 +78,109 @@ mac_bundle = [
 ]
 title_contains = "Microsoft Teams"
 
+# Telegram turns **bold**, __italic__, ~~strike~~ and `code` into formatting when the
+# message is sent; the HTML copy is for Telegram builds that keep pasted formatting.
+[[rules]]
+name = "Telegram"
+profile = "telegram"
+[rules.match]
+mac_bundle = ["ru.keepcoder.Telegram", "com.tdesktop.Telegram"]
+process = ["Telegram"]
+
+[[rules]]
+name = "Telegram Web"
+profile = "telegram"
+[rules.match]
+mac_bundle = [
+    "com.google.Chrome",
+    "com.apple.Safari",
+    "com.microsoft.edgemac",
+    "company.thebrowser.Browser",
+    "com.brave.Browser",
+    "org.mozilla.firefox",
+]
+title_contains = "Telegram"
+
+# E-mail: rich text, as written in the e-mail apps' own editors.
+[[rules]]
+name = "Apple Mail"
+match = { mac_bundle = "com.apple.mail" }
+profile = "email"
+
 [[rules]]
 name = "Outlook"
-enabled = false   # not validated yet, see docs/fidelity-matrix.md
 match = { mac_bundle = "com.microsoft.Outlook" }
 profile = "outlook"
+
+[[rules]]
+name = "Spark"
+profile = "email"
+[rules.match]
+mac_bundle = [
+    "com.readdle.SparkDesktop",
+    "com.readdle.SparkDesktop.appstore",
+    "com.readdle.smartemail-Mac",
+]
+process = ["Spark", "Spark Desktop", "Spark Mail"]
+
+[[rules]]
+name = "eM Client"
+profile = "email"
+[rules.match]
+mac_bundle = "com.emclient.mail.client"
+process = ["eM Client"]
+
+[[rules]]
+name = "Thunderbird"
+match = { mac_bundle = "org.mozilla.thunderbird" }
+profile = "email"
+
+[[rules]]
+name = "Airmail"
+profile = "email"
+[rules.match]
+mac_bundle = "it.bloop.airmail2"
+process = ["Airmail", "Airmail 5"]
+
+[[rules]]
+name = "Mimestream"
+match = { mac_bundle = "com.mimestream.Mimestream" }
+profile = "email"
+
+[[rules]]
+name = "Canary Mail"
+profile = "email"
+[rules.match]
+mac_bundle = "io.canarymail.mac"
+process = ["Canary Mail"]
+
+[[rules]]
+name = "Gmail (web)"
+profile = "email"
+[rules.match]
+mac_bundle = [
+    "com.google.Chrome",
+    "com.apple.Safari",
+    "com.microsoft.edgemac",
+    "company.thebrowser.Browser",
+    "com.brave.Browser",
+    "org.mozilla.firefox",
+]
+title_contains = "Gmail"
+
+[[rules]]
+name = "Outlook (web)"
+profile = "outlook"
+[rules.match]
+mac_bundle = [
+    "com.google.Chrome",
+    "com.apple.Safari",
+    "com.microsoft.edgemac",
+    "company.thebrowser.Browser",
+    "com.brave.Browser",
+    "org.mozilla.firefox",
+]
+title_contains = "Outlook"
 
 [[rules]]
 name = "Slack"
@@ -89,6 +194,8 @@ profile = "slack"
 #                                 nested_lists = native|flatten, code = pre|inline_styled
 #   format = "whatsapp"  options: uppercase_headings = true|false,
 #                                 tables = monospace|key_value, literal_markers = lookalike|keep
+#   format = "telegram"  options: uppercase_headings, tables, literal_markers (as whatsapp),
+#                                 rich_text = true|false (also offer the HTML version)
 #   format = "plain"     strips markdown, keeps the structure
 #   format = "passthrough"
 #   restore_clipboard = true   puts the original back on the clipboard after the paste
@@ -100,6 +207,12 @@ options = { headings = "bold" }
 
 [profiles.whatsapp]
 format = "whatsapp"
+
+[profiles.telegram]
+format = "telegram"
+
+[profiles.email]
+format = "html"
 
 [profiles.outlook]
 format = "html"
